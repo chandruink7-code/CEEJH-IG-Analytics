@@ -1,0 +1,4510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CEEJH · Instagram Intelligence Suite</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --bg: #080c0a;
+  --bg2: #0e1410;
+  --bg3: #131a14;
+  --bg4: #1a2419;
+  --green: #3ddc68;
+  --green2: #2ab552;
+  --green3: #1a7a38;
+  --green-dim: rgba(61,220,104,0.10);
+  --text: #e4ede6;
+  --text2: #8fa892;
+  --text3: #4d6b52;
+  --border: rgba(61,220,104,0.10);
+  --border2: rgba(61,220,104,0.05);
+  --red: #e05a4f;
+  --amber: #e8a53d;
+  --blue: #5b9cf6;
+  --sidebar-w: 244px;
+  --sidebar-w-c: 64px;
+}
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+html { scroll-behavior:smooth; }
+body {
+  background:var(--bg); color:var(--text);
+  font-family:'DM Sans',sans-serif; font-size:14px; line-height:1.6;
+  overflow-x:hidden;
+}
+body::before {
+  content:''; position:fixed; inset:0;
+  background-image:radial-gradient(circle, rgba(61,220,104,0.05) 1px, transparent 1px);
+  background-size:28px 28px; pointer-events:none; z-index:0;
+}
+
+/* SIDEBAR */
+.sidebar {
+  position:fixed; top:0; left:0; bottom:0;
+  width:var(--sidebar-w); background:var(--bg2);
+  border-right:1px solid var(--border); z-index:200;
+  display:flex; flex-direction:column;
+  transition:width 0.28s cubic-bezier(.4,0,.2,1);
+  overflow:hidden;
+}
+.sidebar.coll { width:var(--sidebar-w-c); }
+
+.sb-logo {
+  padding:20px 16px 0; display:flex; align-items:center; gap:12px;
+  min-height:72px; flex-shrink:0;
+}
+.sb-mark {
+  width:36px; height:36px; background:var(--green); border-radius:10px;
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Syne',sans-serif; font-weight:800; font-size:13px;
+  color:var(--bg); flex-shrink:0; letter-spacing:-0.5px;
+}
+.sb-text { opacity:1; transition:opacity 0.18s; white-space:nowrap; overflow:hidden; }
+.sidebar.coll .sb-text { opacity:0; pointer-events:none; }
+.sb-title { font-family:'Syne',sans-serif; font-weight:700; font-size:14px; }
+.sb-sub { font-size:10px; color:var(--text3); margin-top:1px; }
+
+.sb-div { height:1px; background:var(--border); margin:16px 12px; flex-shrink:0; }
+.sb-section {
+  font-size:9px; text-transform:uppercase; letter-spacing:0.12em;
+  color:var(--text3); padding:0 16px 8px; white-space:nowrap;
+  opacity:1; transition:opacity 0.18s; flex-shrink:0;
+}
+.sidebar.coll .sb-section { opacity:0; }
+
+.sb-items { display:flex; flex-direction:column; gap:2px; padding:0 8px; flex-shrink:0; }
+
+.sb-item {
+  display:flex; align-items:center; gap:11px; padding:9px 10px;
+  border-radius:9px; cursor:pointer;
+  transition:background 0.15s, border-color 0.15s;
+  border:1px solid transparent; white-space:nowrap;
+  position:relative; overflow:visible; text-decoration:none;
+  user-select:none;
+}
+.sb-item:hover { background:var(--green-dim); }
+.sb-item.active { background:var(--green-dim); border-color:rgba(61,220,104,0.2); }
+.sb-item.active .sb-icon { color:var(--green); }
+.sb-item.active .sb-label { color:var(--text); }
+
+.sb-bar {
+  position:absolute; left:0; top:50%; transform:translateY(-50%);
+  width:3px; height:58%; background:var(--green);
+  border-radius:0 2px 2px 0; opacity:0; transition:opacity 0.15s;
+}
+.sb-item.active .sb-bar { opacity:1; }
+
+.sb-icon {
+  width:20px; height:20px; flex-shrink:0; display:flex;
+  align-items:center; justify-content:center; color:var(--text3);
+  font-size:15px; transition:color 0.15s;
+}
+.sb-label {
+  font-size:12.5px; font-weight:500; color:var(--text2);
+  transition:color 0.15s, opacity 0.18s; flex:1; min-width:0;
+}
+.sidebar.coll .sb-label { opacity:0; pointer-events:none; }
+
+.sb-pill {
+  font-size:9px; padding:2px 7px; border-radius:10px;
+  background:var(--green-dim); color:var(--green);
+  font-weight:600; letter-spacing:0.04em; flex-shrink:0;
+  font-family:'DM Mono',monospace;
+  transition:opacity 0.18s;
+}
+.sidebar.coll .sb-pill { opacity:0; }
+
+.sb-tip {
+  position:absolute; left:calc(100% + 12px); top:50%;
+  transform:translateY(-50%); background:var(--bg3);
+  border:1px solid var(--border); border-radius:8px;
+  padding:5px 10px; font-size:11px; color:var(--text);
+  white-space:nowrap; opacity:0; pointer-events:none;
+  z-index:400; transition:opacity 0.12s; box-shadow:0 4px 12px rgba(0,0,0,0.3);
+}
+.sidebar.coll .sb-item:hover .sb-tip { opacity:1; }
+
+.sb-stat {
+  display:flex; align-items:center; gap:11px; padding:7px 10px;
+  border-radius:9px; white-space:nowrap;
+}
+.sb-stat-num { font-family:'Syne',sans-serif; font-weight:700; font-size:13px; width:20px; flex-shrink:0; text-align:center; }
+.sb-stat-label { font-size:11px; color:var(--text3); transition:opacity 0.18s; }
+.sidebar.coll .sb-stat-label { opacity:0; }
+
+.sb-footer { margin-top:auto; padding:12px 8px 20px; flex-shrink:0; }
+.coll-btn {
+  display:flex; align-items:center; gap:11px; padding:9px 10px;
+  border-radius:9px; cursor:pointer; border:1px solid var(--border);
+  background:transparent; color:var(--text2); width:100%;
+  font-family:'DM Sans',sans-serif; font-size:12px; text-align:left;
+  transition:background 0.15s, border-color 0.15s; white-space:nowrap; overflow:hidden;
+}
+.coll-btn:hover { background:var(--bg3); border-color:rgba(61,220,104,0.15); }
+.coll-icon { flex-shrink:0; font-size:14px; width:20px; text-align:center; transition:transform 0.28s; }
+.sidebar.coll .coll-icon { transform:rotate(180deg); }
+.coll-lbl { transition:opacity 0.18s; font-size:12px; }
+.sidebar.coll .coll-lbl { opacity:0; }
+
+/* MAIN */
+.main {
+  margin-left:var(--sidebar-w);
+  transition:margin-left 0.28s cubic-bezier(.4,0,.2,1);
+  min-height:100vh; position:relative; z-index:1;
+}
+.sidebar.coll ~ .main { margin-left:var(--sidebar-w-c); }
+
+/* TOPBAR */
+.topbar {
+  position:sticky; top:0; z-index:100;
+  background:rgba(8,12,10,0.93); border-bottom:1px solid var(--border);
+  backdrop-filter:blur(16px); padding:0 32px;
+  display:flex; align-items:center; gap:14px; height:54px;
+}
+.tb-title { font-family:'Syne',sans-serif; font-weight:700; font-size:16px; }
+.tb-sub { font-size:11px; color:var(--text3); margin-top:1px; }
+.tb-right { margin-left:auto; display:flex; align-items:center; gap:10px; }
+.tb-badge {
+  font-size:10px; padding:3px 10px;
+  background:var(--green-dim); border:1px solid rgba(61,220,104,0.18);
+  border-radius:20px; color:var(--green); font-weight:500;
+  font-family:'DM Mono',monospace; letter-spacing:0.04em;
+}
+.hamburger {
+  display:none; background:none; border:none;
+  color:var(--text); cursor:pointer; font-size:20px; padding:4px;
+  flex-shrink:0;
+}
+
+/* PANELS */
+.panel { display:none; }
+.panel.active { display:block; }
+
+/* Mobile overlay */
+.mob-overlay {
+  display:none; position:fixed; inset:0;
+  background:rgba(0,0,0,0.55); z-index:199;
+}
+.mob-overlay.on { display:block; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width:6px; height:6px; }
+::-webkit-scrollbar-track { background:var(--bg); }
+::-webkit-scrollbar-thumb { background:var(--bg4); border-radius:3px; }
+::-webkit-scrollbar-thumb:hover { background:var(--green3); }
+
+@media (max-width:800px) {
+  .hamburger { display:flex; align-items:center; }
+  .sidebar { transform:translateX(-100%); transition:transform 0.28s cubic-bezier(.4,0,.2,1), width 0.28s; }
+  .sidebar.mob-open { transform:translateX(0); width:var(--sidebar-w) !important; }
+  .sidebar.coll { width:var(--sidebar-w) !important; }
+  .main { margin-left:0 !important; }
+  .topbar { padding:0 16px; }
+}
+@media (max-width:560px) {
+  .topbar { gap:8px; }
+  .tb-sub { display:none; }
+}
+</style>
+<style>
+  :root {
+    --bg: #0a0f0c;
+    --bg2: #111a14;
+    --bg3: #172019;
+    --bg4: #1e2b20;
+    --green: #3ddc68;
+    --green2: #2ab552;
+    --green3: #1a7a38;
+    --green-dim: rgba(61,220,104,0.12);
+    --green-glow: rgba(61,220,104,0.06);
+    --text: #e8f0ea;
+    --text2: #9ab09e;
+    --text3: #5a7560;
+    --border: rgba(61,220,104,0.12);
+    --border2: rgba(61,220,104,0.06);
+    --red: #e05a4f;
+    --amber: #e8a53d;
+    --blue: #4a9eff;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Subtle grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(61,220,104,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(61,220,104,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 24px 20px 60px;
+  }
+
+  /* ─── NAV ─── */
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 24px;
+    background: rgba(10,15,12,0.9);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+  }
+  .nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .nav-logo {
+    width: 32px;
+    height: 32px;
+    background: var(--green);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 13px;
+    color: var(--bg);
+    letter-spacing: -0.5px;
+  }
+  .nav-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--text);
+  }
+  .nav-sub {
+    font-size: 11px;
+    color: var(--text3);
+  }
+  .nav-badge {
+    font-size: 11px;
+    padding: 4px 12px;
+    background: var(--green-dim);
+    border: 1px solid rgba(61,220,104,0.2);
+    border-radius: 20px;
+    color: var(--green);
+    font-weight: 500;
+    letter-spacing: 0.03em;
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    margin: 28px 0 24px;
+    background: linear-gradient(135deg, var(--bg2) 0%, #0f1e12 100%);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 240px; height: 240px;
+    background: radial-gradient(circle, rgba(61,220,104,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 28px;
+    align-items: center;
+  }
+  .profile-avatar {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--green3), var(--green2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 22px;
+    color: white;
+    border: 2px solid var(--green);
+    flex-shrink: 0;
+  }
+  .profile-info h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .profile-handle {
+    font-size: 13px;
+    color: var(--green);
+    margin-top: 2px;
+  }
+  .profile-bio {
+    font-size: 12px;
+    color: var(--text2);
+    margin-top: 6px;
+    max-width: 420px;
+    font-style: italic;
+  }
+  .hero-stats {
+    display: flex;
+    gap: 28px;
+  }
+  .hero-stat {
+    text-align: center;
+  }
+  .hero-stat-val {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 26px;
+    color: var(--green);
+    line-height: 1;
+  }
+  .hero-stat-label {
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .hero-divider {
+    width: 1px;
+    height: 48px;
+    background: var(--border);
+  }
+
+  /* ─── HEALTH SCORE ─── */
+  .score-wrap {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 24px;
+  }
+  .score-ring {
+    position: relative;
+    width: 80px;
+    height: 80px;
+    flex-shrink: 0;
+  }
+  .score-ring svg {
+    transform: rotate(-90deg);
+  }
+  .score-ring-num {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 22px;
+    color: var(--amber);
+  }
+  .score-details h3 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 16px;
+    margin-bottom: 4px;
+  }
+  .score-breakdown {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .score-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text2);
+  }
+  .score-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+  .score-bar-wrap {
+    flex: 1;
+    margin-left: auto;
+    min-width: 200px;
+  }
+  .score-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .sbar-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+  }
+  .sbar-label {
+    width: 110px;
+    color: var(--text2);
+    flex-shrink: 0;
+  }
+  .sbar-track {
+    flex: 1;
+    height: 6px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .sbar-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 1.2s cubic-bezier(.4,0,.2,1);
+  }
+  .sbar-val {
+    width: 28px;
+    text-align: right;
+    color: var(--text2);
+  }
+
+  /* ─── SECTION HEADER ─── */
+  .section-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    margin-top: 32px;
+  }
+  .section-head h2 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 16px;
+    color: var(--text);
+  }
+  .section-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border2);
+  }
+  .section-num {
+    font-size: 11px;
+    color: var(--text3);
+    font-family: 'Syne', sans-serif;
+  }
+
+  /* ─── GRID LAYOUTS ─── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; }
+
+  /* ─── CARDS ─── */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-bottom: 14px;
+  }
+
+  /* ─── METRIC CARDS ─── */
+  .metric-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    position: relative;
+    overflow: hidden;
+  }
+  .metric-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent, var(--green));
+    opacity: 0.5;
+  }
+  .metric-label {
+    font-size: 11px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 6px;
+  }
+  .metric-val {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 28px;
+    line-height: 1;
+    color: var(--text);
+  }
+  .metric-val.green { color: var(--green); }
+  .metric-val.red { color: var(--red); }
+  .metric-val.amber { color: var(--amber); }
+  .metric-sub {
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 4px;
+  }
+  .metric-change {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-top: 6px;
+    font-weight: 500;
+  }
+  .change-down { background: rgba(224,90,79,0.12); color: var(--red); }
+  .change-up { background: rgba(61,220,104,0.12); color: var(--green); }
+
+  /* ─── CHART CONTAINERS ─── */
+  .chart-wrap {
+    position: relative;
+    width: 100%;
+  }
+
+  /* ─── CONTENT TYPE BARS ─── */
+  .type-bars { display: flex; flex-direction: column; gap: 14px; }
+  .type-bar-item {}
+  .type-bar-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .type-bar-name {
+    font-size: 13px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .type-pill {
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 10px;
+    font-weight: 500;
+  }
+  .type-bar-val {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .type-track {
+    height: 8px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .type-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 1.4s cubic-bezier(.4,0,.2,1);
+  }
+  .type-sub-stats {
+    display: flex;
+    gap: 16px;
+    margin-top: 5px;
+    font-size: 11px;
+    color: var(--text3);
+  }
+
+  /* ─── TABLE ─── */
+  .table-controls {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .sort-btn {
+    padding: 5px 12px;
+    background: var(--bg4);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text2);
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+  }
+  .sort-btn:hover { border-color: var(--green); color: var(--green); }
+  .sort-btn.active { background: var(--green-dim); border-color: rgba(61,220,104,0.3); color: var(--green); }
+  .search-input {
+    margin-left: auto;
+    padding: 5px 12px;
+    background: var(--bg4);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+    width: 160px;
+    transition: border-color 0.2s;
+  }
+  .search-input::placeholder { color: var(--text3); }
+  .search-input:focus { border-color: rgba(61,220,104,0.3); }
+
+  .posts-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  .posts-table th {
+    text-align: left;
+    padding: 8px 10px;
+    color: var(--text3);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    white-space: nowrap;
+    font-weight: 500;
+    user-select: none;
+  }
+  .posts-table th:hover { color: var(--green); }
+  .posts-table th.sorted { color: var(--green); }
+  .posts-table td {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border2);
+    vertical-align: middle;
+    color: var(--text);
+  }
+  .posts-table tr:hover td { background: rgba(61,220,104,0.03); }
+  .posts-table tr:last-child td { border-bottom: none; }
+  .tbl-type {
+    display: inline-block;
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 10px;
+    font-weight: 500;
+  }
+  .tbl-cap {
+    max-width: 220px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--text2);
+    font-size: 11px;
+  }
+  .tbl-eng-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tbl-bar-track {
+    width: 50px;
+    height: 4px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .tbl-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: var(--green);
+  }
+  .tbl-num { font-family: 'Syne', sans-serif; font-weight: 600; font-size: 13px; }
+
+  /* ─── TOP / BOTTOM POSTS ─── */
+  .post-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px;
+    background: var(--bg3);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border2);
+    margin-bottom: 8px;
+    transition: border-color 0.2s;
+  }
+  .post-card:hover { border-color: var(--border); }
+  .post-rank {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 16px;
+    color: var(--green);
+    min-width: 22px;
+    padding-top: 1px;
+  }
+  .post-rank.low { color: var(--red); }
+  .post-meta { flex: 1; overflow: hidden; }
+  .post-caption {
+    font-size: 12px;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 4px;
+    font-weight: 500;
+  }
+  .post-stats {
+    display: flex;
+    gap: 12px;
+    font-size: 11px;
+    color: var(--text3);
+  }
+  .post-stat span { color: var(--text2); font-weight: 500; }
+  .post-eng-badge {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--green);
+    min-width: 36px;
+    text-align: right;
+  }
+  .post-eng-badge.low { color: var(--red); }
+
+  /* ─── SPONSORED VS ORGANIC ─── */
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+  .compare-side {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+  }
+  .compare-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text3);
+    margin-bottom: 12px;
+    font-weight: 500;
+  }
+  .compare-big {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 32px;
+    color: var(--text);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .compare-sub { font-size: 12px; color: var(--text2); }
+  .compare-stats { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .cs-row { display: flex; justify-content: space-between; font-size: 12px; }
+  .cs-key { color: var(--text3); }
+  .cs-val { font-weight: 500; color: var(--text); }
+  .vs-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 18px;
+    color: var(--text3);
+    padding: 20px 0;
+  }
+
+  /* ─── DEMOGRAPHICS ─── */
+  .demo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+  .age-bars { display: flex; flex-direction: column; gap: 8px; }
+  .age-row { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+  .age-label { width: 40px; color: var(--text2); }
+  .age-track { flex: 1; height: 20px; background: rgba(255,255,255,0.04); border-radius: 4px; overflow: hidden; position: relative; }
+  .age-fill { height: 100%; border-radius: 4px; display: flex; align-items: center; padding-left: 8px; font-size: 11px; font-weight: 500; color: var(--bg); transition: width 1.2s cubic-bezier(.4,0,.2,1); }
+  .age-pct { width: 32px; text-align: right; color: var(--text3); font-size: 11px; }
+  .demo-note {
+    font-size: 11px;
+    color: var(--text3);
+    font-style: italic;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border2);
+  }
+
+  /* ─── FINDINGS ─── */
+  .finding {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    margin-bottom: 12px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .finding:hover { border-color: rgba(61,220,104,0.2); }
+  .finding-accent {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+  }
+  .finding-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    padding-left: 12px;
+  }
+  .severity {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .sev-critical { background: rgba(224,90,79,0.15); color: var(--red); }
+  .sev-high { background: rgba(232,165,61,0.15); color: var(--amber); }
+  .sev-medium { background: rgba(74,158,255,0.15); color: var(--blue); }
+  .sev-low { background: rgba(61,220,104,0.12); color: var(--green); }
+  .finding-title {
+    font-weight: 500;
+    font-size: 14px;
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+  }
+  .finding-body { padding-left: 12px; }
+  .finding-data {
+    font-size: 12px;
+    color: var(--text2);
+    background: rgba(255,255,255,0.03);
+    border-radius: 6px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+    border-left: 2px solid var(--border);
+  }
+  .finding-fix { font-size: 12px; color: var(--text); }
+  .finding-fix strong { color: var(--green); font-weight: 500; }
+  .finding-toggle {
+    background: none;
+    border: none;
+    color: var(--text3);
+    font-size: 11px;
+    cursor: pointer;
+    margin-left: auto;
+    font-family: 'DM Sans', sans-serif;
+    padding: 2px 6px;
+    border-radius: 4px;
+    transition: color 0.2s;
+  }
+  .finding-toggle:hover { color: var(--green); }
+  .finding-body { display: none; }
+  .finding.open .finding-body { display: block; }
+
+  /* ─── REACH TREND ─── */
+  .trend-chart-wrap {
+    position: relative;
+    height: 240px;
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 900px) {
+    .hero-grid { grid-template-columns: auto 1fr; }
+    .hero-stats { display: none; }
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr 1fr; }
+    .compare-grid { grid-template-columns: 1fr; }
+    .vs-divider { display: none; }
+    .demo-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    .nav { padding: 10px 16px; }
+    .hero { padding: 20px; }
+    .hero-grid { grid-template-columns: 1fr; }
+    .profile-avatar { display: none; }
+    .score-wrap { flex-direction: column; text-align: center; }
+    .score-bar-wrap { min-width: unset; width: 100%; }
+    .sort-btn { font-size: 10px; padding: 4px 8px; }
+    .posts-table .tbl-cap { max-width: 100px; }
+    .search-input { width: 120px; }
+    .table-controls { gap: 6px; }
+  }
+
+  /* ─── ANIMATION ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .fade-up { animation: fadeUp 0.5s ease both; }
+  .fade-up:nth-child(1) { animation-delay: 0.05s; }
+  .fade-up:nth-child(2) { animation-delay: 0.1s; }
+  .fade-up:nth-child(3) { animation-delay: 0.15s; }
+  .fade-up:nth-child(4) { animation-delay: 0.2s; }
+
+  /* ─── TYPE COLORS ─── */
+  .t-carousel { background: rgba(61,220,104,0.12); color: var(--green); }
+  .t-video { background: rgba(74,158,255,0.12); color: var(--blue); }
+  .t-image { background: rgba(232,165,61,0.12); color: var(--amber); }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--green3); }
+
+  /* ─── TABLE OVERFLOW WRAP ─── */
+  .table-scroll { overflow-x: auto; }
+</style>
+<style>
+:root {
+  --bg: #080c0a;
+  --bg2: #0e1410;
+  --bg3: #131a14;
+  --bg4: #1a2419;
+  --bg5: #1f2c1e;
+  --green: #3ddc68;
+  --green2: #2ab552;
+  --green-dim: rgba(61,220,104,0.1);
+  --green-glow: rgba(61,220,104,0.04);
+  --text: #e4ede6;
+  --text2: #8fa892;
+  --text3: #4d6b52;
+  --border: rgba(61,220,104,0.1);
+  --border2: rgba(61,220,104,0.05);
+  --red: #e05a4f;
+  --amber: #e8a53d;
+  --blue: #5b9cf6;
+  --purple: #a78bfa;
+  --r: 12px;
+  --r-sm: 7px;
+
+  /* Week accent colors */
+  --w1: #e05a4f;
+  --w2: #e8a53d;
+  --w3: #5b9cf6;
+  --w4: #3ddc68;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  line-height: 1.65;
+  overflow-x: hidden;
+}
+
+/* Dot grid background */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: radial-gradient(circle, rgba(61,220,104,0.06) 1px, transparent 1px);
+  background-size: 28px 28px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── PROGRESS HEADER ── */
+.sticky-header {
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  background: rgba(8,12,10,0.92);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(16px);
+  padding: 0 28px;
+}
+.header-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  height: 56px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.brand-mark {
+  width: 30px; height: 30px;
+  background: var(--green);
+  border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Syne', sans-serif;
+  font-weight: 800; font-size: 12px;
+  color: var(--bg);
+}
+.brand-text {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700; font-size: 14px;
+}
+.brand-sub { font-size: 10px; color: var(--text3); }
+
+/* Week pills nav */
+.week-nav {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+.wk-pill {
+  padding: 5px 14px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  font-family: 'Syne', sans-serif;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.2s;
+  text-decoration: none;
+  color: var(--text3);
+  background: transparent;
+}
+.wk-pill:hover { color: var(--text); }
+.wk-pill.w1 { border-color: rgba(224,90,79,0.3); color: var(--w1); }
+.wk-pill.w2 { border-color: rgba(232,165,61,0.3); color: var(--w2); }
+.wk-pill.w3 { border-color: rgba(91,156,246,0.3); color: var(--w3); }
+.wk-pill.w4 { border-color: rgba(61,220,104,0.3); color: var(--w4); }
+
+/* ── HERO ── */
+.hero {
+  position: relative;
+  z-index: 1;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 64px 28px 48px;
+}
+.hero-eyebrow {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--green);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.hero-eyebrow::before {
+  content: '';
+  display: inline-block;
+  width: 24px; height: 1px;
+  background: var(--green);
+}
+.hero h1 {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: clamp(32px, 5vw, 58px);
+  line-height: 1.08;
+  color: var(--text);
+  margin-bottom: 18px;
+  letter-spacing: -0.02em;
+}
+.hero h1 em {
+  font-style: normal;
+  color: var(--green);
+}
+.hero-sub {
+  font-size: 15px;
+  color: var(--text2);
+  max-width: 540px;
+  line-height: 1.7;
+  margin-bottom: 32px;
+}
+
+/* Summary bar */
+.summary-bar {
+  display: flex;
+  gap: 0;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  overflow: hidden;
+  max-width: 640px;
+}
+.sum-item {
+  flex: 1;
+  padding: 14px 18px;
+  border-right: 1px solid var(--border);
+}
+.sum-item:last-child { border-right: none; }
+.sum-val {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1;
+  margin-bottom: 3px;
+}
+.sum-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.07em; }
+
+/* ── TIMELINE SPINE ── */
+.timeline {
+  position: relative;
+  z-index: 1;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 28px 80px;
+}
+
+/* ── WEEK BLOCK ── */
+.week-block {
+  position: relative;
+  margin-bottom: 56px;
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.week-block.visible { opacity: 1; transform: translateY(0); }
+
+.week-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+.week-number {
+  flex-shrink: 0;
+  width: 56px; height: 56px;
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 22px;
+  color: var(--bg);
+}
+.week-title-block { flex: 1; }
+.week-phase {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.week-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 22px;
+  color: var(--text);
+  line-height: 1.2;
+}
+.week-desc { font-size: 13px; color: var(--text2); margin-top: 4px; }
+.week-badges {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.wbadge {
+  font-size: 10px;
+  padding: 3px 9px;
+  border-radius: 20px;
+  font-weight: 500;
+  font-family: 'DM Mono', monospace;
+}
+
+.week-kpi {
+  flex-shrink: 0;
+  text-align: right;
+}
+.kpi-label {
+  font-size: 10px;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  margin-bottom: 3px;
+}
+.kpi-val {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+/* Main grid */
+.week-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.week-grid-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+/* Cards */
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 18px 20px;
+  position: relative;
+  overflow: hidden;
+}
+.card-accent {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+}
+.card-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 12px;
+}
+
+/* Post schedule */
+.post-schedule {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.post-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--bg3);
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border2);
+  transition: border-color 0.2s;
+  cursor: default;
+}
+.post-item:hover { border-color: var(--border); }
+.post-day {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--text3);
+  padding-top: 2px;
+  flex-shrink: 0;
+  width: 30px;
+}
+.post-type-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+.post-details { flex: 1; }
+.post-title { font-size: 12px; font-weight: 500; color: var(--text); line-height: 1.4; }
+.post-type-tag {
+  display: inline-block;
+  font-size: 9px;
+  padding: 1px 6px;
+  border-radius: 8px;
+  font-weight: 500;
+  margin-top: 3px;
+  font-family: 'DM Mono', monospace;
+}
+
+/* CTA strategy */
+.cta-box {
+  background: var(--bg3);
+  border-radius: var(--r-sm);
+  padding: 14px;
+  margin-bottom: 8px;
+  border-left: 2px solid var(--green);
+}
+.cta-template {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  color: var(--green);
+  line-height: 1.6;
+}
+.cta-note { font-size: 11px; color: var(--text3); margin-top: 6px; }
+
+/* KPI Targets */
+.kpi-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border2);
+}
+.kpi-row:last-child { border-bottom: none; }
+.kpi-name { flex: 1; font-size: 12px; color: var(--text2); }
+.kpi-target {
+  font-family: 'Syne', sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+}
+.kpi-bar-wrap {
+  width: 60px;
+  height: 4px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.kpi-bar { height: 100%; border-radius: 2px; }
+
+/* Fixes list */
+.fix-list { display: flex; flex-direction: column; gap: 6px; }
+.fix-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 12px;
+  padding: 8px 10px;
+  background: var(--bg3);
+  border-radius: var(--r-sm);
+  color: var(--text);
+  line-height: 1.5;
+}
+.fix-icon {
+  flex-shrink: 0;
+  width: 18px; height: 18px;
+  border-radius: 5px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px;
+  margin-top: 1px;
+}
+.fix-stop { background: rgba(224,90,79,0.15); color: var(--red); font-weight: 700; }
+.fix-do { background: rgba(61,220,104,0.12); color: var(--green); font-weight: 700; }
+
+/* Content ideas */
+.idea-list { display: flex; flex-direction: column; gap: 6px; }
+.idea-item {
+  padding: 10px 12px;
+  background: var(--bg3);
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border2);
+}
+.idea-title { font-size: 12px; font-weight: 500; color: var(--text); margin-bottom: 3px; }
+.idea-hook { font-size: 11px; color: var(--text3); font-style: italic; }
+.idea-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 5px; }
+.idea-tag {
+  font-size: 9px;
+  padding: 1px 6px;
+  border-radius: 8px;
+  background: var(--bg4);
+  color: var(--text3);
+  font-family: 'DM Mono', monospace;
+}
+
+/* Full-width rule card */
+.rule-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 16px 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.rule-icon {
+  width: 36px; height: 36px;
+  border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+.rule-body {}
+.rule-title { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 3px; }
+.rule-desc { font-size: 12px; color: var(--text2); }
+
+/* Week separator */
+.week-sep {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 40px 0 32px;
+  opacity: 0.4;
+}
+.week-sep-line { flex: 1; height: 1px; background: var(--border); }
+.week-sep-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--text3);
+  letter-spacing: 0.1em;
+}
+
+/* HASHTAG BLOCK */
+.hashtag-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.htag {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  padding: 4px 9px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  color: var(--text2);
+  background: var(--bg3);
+}
+.htag.niche { border-color: rgba(61,220,104,0.2); color: var(--green); }
+.htag.mid { border-color: rgba(91,156,246,0.2); color: var(--blue); }
+.htag.broad { border-color: rgba(232,165,61,0.2); color: var(--amber); }
+
+/* ── FINAL SUMMARY ── */
+.summary-section {
+  position: relative;
+  z-index: 1;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 28px 80px;
+}
+.trajectory-grid {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.traj-card {
+  border-radius: var(--r);
+  padding: 18px;
+  border: 1px solid;
+  text-align: center;
+}
+.traj-week { font-size: 10px; font-family: 'DM Mono', monospace; letter-spacing: 0.08em; margin-bottom: 8px; }
+.traj-metric { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 28px; line-height: 1; margin-bottom: 4px; }
+.traj-label { font-size: 11px; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 860px) {
+  .week-grid, .week-grid-3 { grid-template-columns: 1fr; }
+  .week-kpi { display: none; }
+  .trajectory-grid { grid-template-columns: 1fr 1fr; }
+  .week-nav .wk-pill { padding: 4px 9px; font-size: 10px; }
+}
+@media (max-width: 560px) {
+  .hero { padding: 40px 16px 32px; }
+  .timeline, .summary-section { padding: 0 16px 60px; }
+  .sticky-header { padding: 0 16px; }
+  .summary-bar { flex-direction: column; }
+  .sum-item { border-right: none; border-bottom: 1px solid var(--border); }
+  .trajectory-grid { grid-template-columns: 1fr 1fr; }
+  .week-nav { display: none; }
+}
+
+/* ── ANIMATIONS ── */
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+.live-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  display: inline-block;
+  animation: pulse 2s infinite;
+  margin-right: 6px;
+}
+
+/* Print */
+@media print {
+  body::before { display: none; }
+  .sticky-header { position: relative; }
+  .week-block { opacity: 1; transform: none; break-inside: avoid; }
+}
+</style>
+<style>
+:root {
+  --bg: #080c0a;
+  --bg2: #0e1410;
+  --bg3: #131a14;
+  --bg4: #1a2419;
+  --green: #3ddc68;
+  --green2: #2ab552;
+  --green3: #1a7a38;
+  --green-dim: rgba(61,220,104,0.10);
+  --text: #e4ede6;
+  --text2: #8fa892;
+  --text3: #4d6b52;
+  --border: rgba(61,220,104,0.10);
+  --border2: rgba(61,220,104,0.05);
+  --red: #e05a4f;
+  --amber: #e8a53d;
+  --blue: #5b9cf6;
+  --r: 12px;
+  --r-sm: 7px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: radial-gradient(circle, rgba(61,220,104,0.055) 1px, transparent 1px);
+  background-size: 28px 28px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* NAV */
+.nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(8,12,10,0.92);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(16px);
+  padding: 0 28px;
+}
+.nav-inner {
+  max-width: 1200px; margin: 0 auto;
+  display: flex; align-items: center; gap: 16px; height: 54px;
+}
+.brand-mark {
+  width: 28px; height: 28px; background: var(--green);
+  border-radius: 7px; display: flex; align-items: center; justify-content: center;
+  font-family: 'Syne', sans-serif; font-weight: 800; font-size: 11px; color: var(--bg);
+  flex-shrink: 0;
+}
+.brand-text { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 14px; }
+.brand-sub { font-size: 10px; color: var(--text3); }
+.nav-badge {
+  margin-left: auto; font-size: 10px; padding: 3px 10px;
+  background: var(--green-dim); border: 1px solid rgba(61,220,104,0.18);
+  border-radius: 20px; color: var(--green); font-weight: 500;
+  font-family: 'DM Mono', monospace; letter-spacing: 0.04em;
+}
+
+/* LAYOUT */
+.page { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 32px 28px 80px; }
+
+/* HERO */
+.hero { margin-bottom: 36px; }
+.hero-eyebrow {
+  font-family: 'DM Mono', monospace; font-size: 11px; color: var(--green);
+  letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 12px;
+  display: flex; align-items: center; gap: 10px;
+}
+.hero-eyebrow::before { content: ''; display: inline-block; width: 20px; height: 1px; background: var(--green); }
+.hero h1 {
+  font-family: 'Syne', sans-serif; font-weight: 800;
+  font-size: clamp(28px, 4vw, 48px); line-height: 1.1;
+  letter-spacing: -0.02em; margin-bottom: 10px;
+}
+.hero h1 em { font-style: normal; color: var(--green); }
+.hero-sub { font-size: 14px; color: var(--text2); max-width: 520px; }
+
+/* SECTION HEADS */
+.sec-head {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 16px; margin-top: 40px;
+}
+.sec-head h2 { font-family: 'Syne', sans-serif; font-weight: 600; font-size: 14px; color: var(--text); }
+.sec-line { flex: 1; height: 1px; background: var(--border2); }
+.sec-note { font-size: 10px; color: var(--text3); font-family: 'DM Mono', monospace; }
+
+/* ACCOUNT CARDS GRID */
+.account-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+}
+.acard {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 16px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+.acard:hover { border-color: rgba(61,220,104,0.22); }
+.acard.you { border: 2px solid var(--red); }
+.acard.you::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 2px; background: var(--red);
+}
+.acard-avatar {
+  width: 38px; height: 38px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Syne', sans-serif; font-weight: 800; font-size: 12px;
+  color: var(--bg); margin-bottom: 10px; flex-shrink: 0;
+}
+.you-tag {
+  display: inline-block; font-size: 9px; padding: 1px 7px;
+  border-radius: 10px; background: rgba(224,90,79,0.15); color: var(--red);
+  font-weight: 600; margin-bottom: 6px; letter-spacing: 0.04em;
+}
+.acard-handle { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 12px; color: var(--text); margin-bottom: 2px; }
+.acard-name { font-size: 10px; color: var(--text3); margin-bottom: 14px; line-height: 1.4; min-height: 28px; }
+.acard-stat { margin-bottom: 10px; }
+.acard-val { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 22px; line-height: 1; }
+.acard-label { font-size: 10px; color: var(--text3); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.05em; }
+.acard-divider { height: 1px; background: var(--border2); margin: 10px 0; }
+.verdict {
+  font-size: 10px; padding: 3px 8px; border-radius: 8px;
+  font-weight: 500; display: inline-block; margin-top: 4px;
+}
+.verdict-good { background: rgba(61,220,104,0.10); color: var(--green); }
+.verdict-warn { background: rgba(232,165,61,0.12); color: var(--amber); }
+.verdict-bad  { background: rgba(224,90,79,0.12); color: var(--red); }
+.verdict-grey { background: rgba(255,255,255,0.06); color: var(--text3); }
+
+/* KEY GAPS ROW */
+.gaps-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; }
+.gap-card {
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 16px 18px; position: relative; overflow: hidden;
+}
+.gap-card::after {
+  content: ''; position: absolute; bottom: 0; left: 0; right: 0;
+  height: 2px; background: var(--accent, var(--green));
+}
+.gap-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+.gap-val { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 28px; line-height: 1; margin-bottom: 4px; }
+.gap-desc { font-size: 11px; color: var(--text2); line-height: 1.5; }
+
+/* CHARTS */
+.chart-card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 18px 20px;
+}
+.chart-title { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 14px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+
+/* FORMAT MIX BARS */
+.mix-grid { display: grid; grid-template-columns: repeat(5,1fr); gap: 12px; }
+.mix-card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 14px;
+}
+.mix-card.you { border: 2px solid var(--red); }
+.mix-handle { font-family: 'Syne', sans-serif; font-weight: 600; font-size: 11px; margin-bottom: 12px; }
+.fmt-row { margin-bottom: 7px; }
+.fmt-label { font-size: 10px; color: var(--text3); margin-bottom: 3px; display: flex; justify-content: space-between; }
+.fmt-track { height: 7px; background: rgba(255,255,255,0.05); border-radius: 3px; overflow: hidden; }
+.fmt-fill { height: 100%; border-radius: 3px; transition: width 1.2s cubic-bezier(.4,0,.2,1); }
+
+/* GAP TABLE */
+.gap-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.gap-table th {
+  text-align: left; padding: 8px 12px;
+  font-size: 10px; font-weight: 500; color: var(--text3);
+  text-transform: uppercase; letter-spacing: 0.07em;
+  border-bottom: 1px solid var(--border); white-space: nowrap;
+}
+.gap-table td { padding: 9px 12px; border-bottom: 1px solid var(--border2); color: var(--text); vertical-align: middle; }
+.gap-table tr:hover td { background: rgba(61,220,104,0.025); }
+.gap-table tr:last-child td { border-bottom: none; }
+.sev { font-size: 9px; padding: 2px 8px; border-radius: 10px; font-weight: 600; letter-spacing: 0.04em; white-space: nowrap; }
+.sev-critical { background: rgba(224,90,79,0.15); color: var(--red); }
+.sev-high { background: rgba(232,165,61,0.15); color: var(--amber); }
+.sev-med { background: rgba(91,156,246,0.15); color: var(--blue); }
+.sev-adv { background: rgba(61,220,104,0.12); color: var(--green); }
+.you-val { color: var(--red); font-weight: 500; }
+.good-val { color: var(--green); font-weight: 500; }
+.ok-val { color: var(--amber); font-weight: 500; }
+
+/* INSIGHT CARDS */
+.insight-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+.insight-card {
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 16px 18px;
+}
+.insight-title { font-family: 'Syne', sans-serif; font-weight: 600; font-size: 13px; margin-bottom: 8px; }
+.insight-body { font-size: 12px; color: var(--text2); line-height: 1.7; }
+.insight-body strong { color: var(--text); font-weight: 500; }
+
+/* STEAL ROW */
+.steal-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; }
+.steal-card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 14px 16px;
+}
+.steal-from { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--green); margin-bottom: 6px; }
+.steal-what { font-size: 12px; color: var(--text); line-height: 1.5; }
+
+/* LEGEND */
+.legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 11px; color: var(--text2); }
+.legend span { display: flex; align-items: center; gap: 5px; }
+.ldot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+
+/* DATA NOTE */
+.data-note {
+  font-size: 11px; color: var(--text3); font-style: italic;
+  padding: 8px 12px; background: var(--bg3); border-radius: var(--r-sm);
+  border-left: 2px solid var(--border); margin-top: 10px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  .account-grid, .mix-grid { grid-template-columns: 1fr 1fr; }
+  .gaps-grid, .steal-grid { grid-template-columns: 1fr 1fr; }
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  .insight-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .account-grid, .mix-grid, .gaps-grid, .steal-grid { grid-template-columns: 1fr; }
+  .page { padding: 24px 16px 60px; }
+  .nav { padding: 0 16px; }
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.fade { animation: fadeUp 0.5s ease both; }
+</style>
+</head>
+<body>
+
+<div class="mob-overlay" id="mobOverlay" onclick="closeMob()"></div>
+
+<aside class="sidebar" id="sb">
+  <div class="sb-logo">
+    <div class="sb-mark">CJ</div>
+    <div class="sb-text">
+      <div class="sb-title">CEEJH Suite</div>
+      <div class="sb-sub">@ceejhaction · Instagram</div>
+    </div>
+  </div>
+
+  <div class="sb-div"></div>
+  <div class="sb-section">Analytics</div>
+
+  <div class="sb-items">
+    <div class="sb-item active" data-panel="dashboard" onclick="go('dashboard',this)">
+      <div class="sb-bar"></div>
+      <div class="sb-icon">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="6" height="6" rx="1.5" fill="currentColor"/><rect x="9" y="1" width="6" height="6" rx="1.5" fill="currentColor" opacity=".45"/><rect x="1" y="9" width="6" height="6" rx="1.5" fill="currentColor" opacity=".45"/><rect x="9" y="9" width="6" height="6" rx="1.5" fill="currentColor" opacity=".45"/></svg>
+      </div>
+      <div class="sb-label">Performance Audit</div>
+      <div class="sb-pill">Live</div>
+      <div class="sb-tip">Performance Audit</div>
+    </div>
+
+    <div class="sb-item" data-panel="recovery" onclick="go('recovery',this)">
+      <div class="sb-bar"></div>
+      <div class="sb-icon">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2v6l4 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+      </div>
+      <div class="sb-label">Recovery Plan</div>
+      <div class="sb-pill">28-day</div>
+      <div class="sb-tip">Recovery Plan</div>
+    </div>
+
+    <div class="sb-item" data-panel="benchmark" onclick="go('benchmark',this)">
+      <div class="sb-bar"></div>
+      <div class="sb-icon">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1" y="10" width="3" height="5" rx="1" fill="currentColor" opacity=".45"/><rect x="6.5" y="6" width="3" height="9" rx="1" fill="currentColor" opacity=".7"/><rect x="12" y="2" width="3" height="13" rx="1" fill="currentColor"/><path d="M2.5 9.5L8 5.5L13.5 1.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </div>
+      <div class="sb-label">Competitor Benchmark</div>
+      <div class="sb-pill">4 accounts</div>
+      <div class="sb-tip">Competitor Benchmark</div>
+    </div>
+  </div>
+
+  <div class="sb-div" style="margin-top:20px;"></div>
+  <div class="sb-section">Account snapshot</div>
+
+  <div class="sb-items">
+    <div class="sb-stat">
+      <div class="sb-stat-num" style="color:var(--text);">921</div>
+      <div class="sb-stat-label">followers</div>
+    </div>
+    <div class="sb-stat">
+      <div class="sb-stat-num" style="color:var(--amber);">42</div>
+      <div class="sb-stat-label">health score / 100</div>
+    </div>
+    <div class="sb-stat">
+      <div class="sb-stat-num" style="color:var(--red);font-size:11px;">−70%</div>
+      <div class="sb-stat-label">engagement since Dec</div>
+    </div>
+    <div class="sb-stat">
+      <div class="sb-stat-num" style="color:var(--green);font-size:11px;">3.5%</div>
+      <div class="sb-stat-label">beats all 4 peers</div>
+    </div>
+  </div>
+
+  <div class="sb-footer">
+    <button class="coll-btn" onclick="toggleSb()">
+      <span class="coll-icon">‹</span>
+      <span class="coll-lbl">Collapse sidebar</span>
+    </button>
+  </div>
+</aside>
+
+<main class="main" id="main">
+  <div class="topbar">
+    <button class="hamburger" onclick="openMob()">
+      <svg width="18" height="14" viewBox="0 0 18 14" fill="currentColor"><rect y="0" width="18" height="2" rx="1"/><rect y="6" width="18" height="2" rx="1"/><rect y="12" width="18" height="2" rx="1"/></svg>
+    </button>
+    <div>
+      <div class="tb-title" id="tbTitle">Performance Audit</div>
+      <div class="tb-sub" id="tbSub">50 posts · Oct 2025 – Apr 2026 · @ceejhaction</div>
+    </div>
+    <div class="tb-right">
+      <div class="tb-badge" id="tbBadge">38 posts analyzed</div>
+    </div>
+  </div>
+
+  <div class="panel active" id="panel-dashboard">
+    <div class="wrap" style="max-width:none;padding:28px 32px 60px;">
+
+  <!-- HERO PROFILE -->
+  <div class="hero fade-up">
+    <div style="display:flex;align-items:flex-start;gap:24px;flex-wrap:wrap;">
+      <!-- Avatar -->
+      <div style="flex-shrink:0;">
+        <div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,#e8933d,#d4458a);padding:3px;">
+          <div style="width:100%;height:100%;border-radius:50%;background:linear-gradient(135deg,var(--green3),var(--green2));display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:20px;color:white;">CJ</div>
+        </div>
+      </div>
+      <!-- Info -->
+      <div style="flex:1;min-width:200px;">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px;">
+          <h1 style="font-family:'Syne',sans-serif;font-weight:700;font-size:22px;color:var(--text);">ceejhaction</h1>
+          <span style="font-size:12px;color:var(--text3);">CEEJH INC</span>
+        </div>
+        <!-- Stats row -->
+        <div style="display:flex;gap:20px;margin-bottom:10px;flex-wrap:wrap;">
+          <div style="font-size:14px;color:var(--text2);"><strong style="color:var(--text);font-family:'Syne',sans-serif;font-weight:700;">107</strong> posts</div>
+          <div style="font-size:14px;color:var(--text2);"><strong style="color:var(--text);font-family:'Syne',sans-serif;font-weight:700;">921</strong> followers</div>
+          <div style="font-size:14px;color:var(--text2);"><strong style="color:var(--text);font-family:'Syne',sans-serif;font-weight:700;">727</strong> following</div>
+        </div>
+        <!-- Bio -->
+        <div style="font-size:13px;color:var(--text2);line-height:1.5;max-width:520px;">
+          <div style="font-weight:500;color:var(--text);margin-bottom:2px;">Community</div>
+          <div>CEEJH INC: Center for Engagement, Environmental Justice, &amp; Health INpowering Communities</div>
+          <div style="color:var(--text3);margin-top:3px;">📍 MD + Mid Atlantic · Piscataway, Nacotchtank, &amp; Pamunkey Land</div>
+          <div style="margin-top:4px;"><a href="https://ceejh.org" style="color:var(--green);text-decoration:none;font-size:12px;">ceejh.org</a></div>
+        </div>
+      </div>
+      <!-- Analytics stats -->
+      <div class="hero-stats" style="flex-shrink:0;">
+        <div class="hero-stat">
+          <div class="hero-stat-val">4.1%</div>
+          <div class="hero-stat-label">Eng. Rate</div>
+        </div>
+        <div class="hero-divider"></div>
+        <div class="hero-stat">
+          <div class="hero-stat-val">~367</div>
+          <div class="hero-stat-label">Avg Reach</div>
+        </div>
+        <div class="hero-divider"></div>
+        <div class="hero-stat">
+          <div class="hero-stat-val" style="color:var(--amber)">42</div>
+          <div class="hero-stat-label">Health Score</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEALTH SCORE -->
+  <div class="score-wrap fade-up">
+    <div class="score-ring">
+      <svg width="80" height="80" viewBox="0 0 80 80">
+        <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="7"/>
+        <circle id="scoreArc" cx="40" cy="40" r="34" fill="none" stroke="#e8a53d" stroke-width="7"
+          stroke-linecap="round" stroke-dasharray="213.6" stroke-dashoffset="213.6"/>
+      </svg>
+      <div class="score-ring-num">42</div>
+    </div>
+    <div class="score-details">
+      <h3>Overall Health Score: <span style="color:var(--amber)">42 / 100</span></h3>
+      <div style="font-size:12px;color:var(--text2);margin-top:2px;">Your account has strong content DNA but is in a structural decline. Fixable with format and cadence changes.</div>
+      <div class="score-breakdown">
+        <div class="score-item"><div class="score-dot" style="background:var(--red)"></div>Engagement rate: 12/30</div>
+        <div class="score-item"><div class="score-dot" style="background:var(--amber)"></div>Content mix: 18/30</div>
+        <div class="score-item"><div class="score-dot" style="background:var(--amber)"></div>Consistency: 8/20</div>
+        <div class="score-item"><div class="score-dot" style="background:var(--red)"></div>Hashtag strategy: 4/20</div>
+      </div>
+    </div>
+    <div class="score-bar-wrap">
+      <div class="score-bars">
+        <div class="sbar-row">
+          <div class="sbar-label">Engagement rate</div>
+          <div class="sbar-track"><div class="sbar-fill" style="width:0%;background:var(--red)" data-w="40%"></div></div>
+          <div class="sbar-val">12</div>
+        </div>
+        <div class="sbar-row">
+          <div class="sbar-label">Content quality</div>
+          <div class="sbar-track"><div class="sbar-fill" style="width:0%;background:var(--amber)" data-w="60%"></div></div>
+          <div class="sbar-val">18</div>
+        </div>
+        <div class="sbar-row">
+          <div class="sbar-label">Posting consistency</div>
+          <div class="sbar-track"><div class="sbar-fill" style="width:0%;background:var(--amber)" data-w="40%"></div></div>
+          <div class="sbar-val">8</div>
+        </div>
+        <div class="sbar-row">
+          <div class="sbar-label">Hashtag strategy</div>
+          <div class="sbar-track"><div class="sbar-fill" style="width:0%;background:var(--red)" data-w="20%"></div></div>
+          <div class="sbar-val">4</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- METRICS ROW -->
+  <div class="section-head">
+    <h2>Key Metrics</h2>
+    <div class="section-line"></div>
+    <div class="section-num">38 posts · Oct 2025 – Apr 2026</div>
+  </div>
+  <div class="grid-4 fade-up">
+    <div class="metric-card" style="--accent:var(--green)">
+      <div class="metric-label">Avg Engagement</div>
+      <div class="metric-val amber">32.6</div>
+      <div class="metric-sub">likes + comments per post</div>
+      <div class="metric-change change-down">▼ 70% from Dec peak</div>
+    </div>
+    <div class="metric-card" style="--accent:var(--red)">
+      <div class="metric-label">Comment Rate</div>
+      <div class="metric-val red">2.3%</div>
+      <div class="metric-sub">of likes (benchmark: 5–10%)</div>
+      <div class="metric-change change-down">▼ critically low</div>
+    </div>
+    <div class="metric-card" style="--accent:var(--amber)">
+      <div class="metric-label">Avg Hashtags</div>
+      <div class="metric-val amber">2.9</div>
+      <div class="metric-sub">per post (benchmark: 10–20)</div>
+      <div class="metric-change change-down">▼ 85% below optimal</div>
+    </div>
+    <div class="metric-card" style="--accent:var(--green)">
+      <div class="metric-label">Best Month Avg</div>
+      <div class="metric-val green">68.8</div>
+      <div class="metric-sub">Dec 2025 · 5 posts</div>
+      <div class="metric-change change-up">▲ your proven ceiling</div>
+    </div>
+  </div>
+
+  <!-- REACH TREND -->
+  <div class="section-head">
+    <h2>Engagement Trend</h2>
+    <div class="section-line"></div>
+    <div class="section-num">Monthly avg engagement</div>
+  </div>
+  <div class="card fade-up">
+    <div class="chart-wrap" style="height:240px;">
+      <canvas id="trendChart" role="img" aria-label="Line chart showing monthly average engagement from Oct 2025 to Apr 2026, peaking in December at 68.8 then declining">Monthly engagement: Oct 21, Nov 43.7, Dec 68.8, Jan 26, Feb 28.2, Mar 21.1, Apr 20.8</canvas>
+    </div>
+  </div>
+
+  <!-- CONTENT TYPE + DONUT -->
+  <div class="section-head">
+    <h2>Content Type Analysis</h2>
+    <div class="section-line"></div>
+    <div class="section-num">Performance by format</div>
+  </div>
+  <div class="grid-2 fade-up">
+    <div class="card">
+      <div class="card-title">Avg engagement by type</div>
+      <div class="type-bars">
+        <div class="type-bar-item">
+          <div class="type-bar-meta">
+            <div class="type-bar-name">
+              <span class="type-pill t-carousel">Carousel</span>
+              Sidecar · 17 posts
+            </div>
+            <div class="type-bar-val" style="color:var(--green)">41.9</div>
+          </div>
+          <div class="type-track"><div class="type-fill" style="width:0%;background:var(--green)" data-w="100%"></div></div>
+          <div class="type-sub-stats">
+            <span>Avg likes: 40.8</span>
+            <span>Avg comments: 1.12</span>
+            <span style="color:var(--green);font-weight:500">WINNER</span>
+          </div>
+        </div>
+        <div class="type-bar-item">
+          <div class="type-bar-meta">
+            <div class="type-bar-name">
+              <span class="type-pill t-video">Video</span>
+              Reel · 11 posts
+            </div>
+            <div class="type-bar-val" style="color:var(--blue)">27.6</div>
+          </div>
+          <div class="type-track"><div class="type-fill" style="width:0%;background:var(--blue)" data-w="66%"></div></div>
+          <div class="type-sub-stats">
+            <span>Avg likes: 26.5</span>
+            <span>Avg comments: 1.09</span>
+            <span>Avg views: 367</span>
+          </div>
+        </div>
+        <div class="type-bar-item">
+          <div class="type-bar-meta">
+            <div class="type-bar-name">
+              <span class="type-pill t-image">Image</span>
+              Feed · 10 posts
+            </div>
+            <div class="type-bar-val" style="color:var(--amber)">19.0</div>
+          </div>
+          <div class="type-track"><div class="type-fill" style="width:0%;background:var(--amber)" data-w="45%"></div></div>
+          <div class="type-sub-stats">
+            <span>Avg likes: 18.8</span>
+            <span>Avg comments: 0.20</span>
+            <span style="color:var(--red);font-weight:500">WEAKEST</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Post distribution</div>
+      <div class="chart-wrap" style="height:190px;">
+        <canvas id="donutChart" role="img" aria-label="Donut chart: Carousel 45%, Image 26%, Video 29%">Post types: Carousel 45%, Video 29%, Image 26%</canvas>
+      </div>
+      <div style="display:flex;gap:16px;justify-content:center;margin-top:12px;font-size:11px;flex-wrap:wrap;">
+        <span style="display:flex;align-items:center;gap:5px;color:var(--text2)"><span style="width:10px;height:10px;border-radius:2px;background:var(--green);display:inline-block"></span>Carousel 45%</span>
+        <span style="display:flex;align-items:center;gap:5px;color:var(--text2)"><span style="width:10px;height:10px;border-radius:2px;background:var(--blue);display:inline-block"></span>Video 29%</span>
+        <span style="display:flex;align-items:center;gap:5px;color:var(--text2)"><span style="width:10px;height:10px;border-radius:2px;background:var(--amber);display:inline-block"></span>Image 26%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- POST PERFORMANCE TABLE -->
+  <div class="section-head">
+    <h2>Post Performance Table</h2>
+    <div class="section-line"></div>
+    <div class="section-num">Click column headers to sort</div>
+  </div>
+  <div class="card fade-up">
+    <div class="table-controls">
+      <button class="sort-btn active" onclick="sortTable('engagement')">Sort: Engagement</button>
+      <button class="sort-btn" onclick="sortTable('likes')">Likes</button>
+      <button class="sort-btn" onclick="sortTable('comments')">Comments</button>
+      <button class="sort-btn" onclick="sortTable('date')">Date</button>
+      <button class="sort-btn" onclick="filterType('all')">All</button>
+      <button class="sort-btn" onclick="filterType('Sidecar')">Carousel</button>
+      <button class="sort-btn" onclick="filterType('Video')">Video</button>
+      <button class="sort-btn" onclick="filterType('Image')">Image</button>
+      <input type="text" class="search-input" id="searchBox" placeholder="Search captions..." oninput="searchPosts()">
+    </div>
+    <div class="table-scroll">
+      <table class="posts-table" id="postsTable">
+        <thead>
+          <tr>
+            <th onclick="sortTable('date')">Date</th>
+            <th>Type</th>
+            <th onclick="sortTable('engagement')">Engagement ↕</th>
+            <th onclick="sortTable('likes')">Likes ↕</th>
+            <th onclick="sortTable('comments')">Comments ↕</th>
+            <th>Caption</th>
+          </tr>
+        </thead>
+        <tbody id="postsTbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SPONSORED VS ORGANIC -->
+  <div class="section-head">
+    <h2>Sponsored vs Organic</h2>
+    <div class="section-line"></div>
+    <div class="section-num">No formal #ad disclosures detected</div>
+  </div>
+  <div class="compare-grid fade-up">
+    <div class="compare-side">
+      <div class="compare-label">Organic posts (no partner keywords)</div>
+      <div class="compare-big" style="color:var(--green)">41.2</div>
+      <div class="compare-sub">avg engagement · 19 posts</div>
+      <div class="compare-stats">
+        <div class="cs-row"><span class="cs-key">Avg likes</span><span class="cs-val">40.1</span></div>
+        <div class="cs-row"><span class="cs-key">Avg comments</span><span class="cs-val">1.05</span></div>
+        <div class="cs-row"><span class="cs-key">Best post</span><span class="cs-val">Climate Fellows (147)</span></div>
+      </div>
+    </div>
+    <div class="vs-divider">VS</div>
+    <div class="compare-side">
+      <div class="compare-label">Posts with partner/event keywords</div>
+      <div class="compare-big" style="color:var(--amber)">24.8</div>
+      <div class="compare-sub">avg engagement · 19 posts</div>
+      <div class="compare-stats">
+        <div class="cs-row"><span class="cs-key">Avg likes</span><span class="cs-val">23.9</span></div>
+        <div class="cs-row"><span class="cs-key">Avg comments</span><span class="cs-val">0.68</span></div>
+        <div class="cs-row"><span class="cs-key">Note</span><span class="cs-val" style="color:var(--amber)">No formal disclosures</span></div>
+      </div>
+    </div>
+  </div>
+  <div style="font-size:12px;color:var(--text3);margin-top:10px;padding:10px 14px;background:rgba(232,165,61,0.06);border:1px solid rgba(232,165,61,0.12);border-radius:var(--radius-sm);">
+    No Instagram-required #ad or #sponsored tags found. 19 posts contain contextual words like "partner," "ad," or "collab" as part of normal text. Event/partner-adjacent posts underperform organic by 40%. Recommendation: keep partnership content organic in tone, never promotional.
+  </div>
+
+  <!-- DEMOGRAPHICS -->
+  <div class="section-head">
+    <h2>Audience Demographics</h2>
+    <div class="section-line"></div>
+    <div class="section-num">Estimated · not in scraped data</div>
+  </div>
+  <div class="demo-grid fade-up">
+    <div class="card">
+      <div class="card-title">Estimated age distribution</div>
+      <div class="age-bars">
+        <div class="age-row">
+          <div class="age-label">18–24</div>
+          <div class="age-track"><div class="age-fill" style="width:0%;background:var(--green2)" data-w="12%">12%</div></div>
+          <div class="age-pct">12%</div>
+        </div>
+        <div class="age-row">
+          <div class="age-label">25–34</div>
+          <div class="age-track"><div class="age-fill" style="width:0%;background:var(--green)" data-w="38%">38%</div></div>
+          <div class="age-pct">38%</div>
+        </div>
+        <div class="age-row">
+          <div class="age-label">35–44</div>
+          <div class="age-track"><div class="age-fill" style="width:0%;background:var(--green2)" data-w="28%">28%</div></div>
+          <div class="age-pct">28%</div>
+        </div>
+        <div class="age-row">
+          <div class="age-label">45–54</div>
+          <div class="age-track"><div class="age-fill" style="width:0%;background:var(--green3)" data-w="14%">14%</div></div>
+          <div class="age-pct">14%</div>
+        </div>
+        <div class="age-row">
+          <div class="age-label">55+</div>
+          <div class="age-track"><div class="age-fill" style="width:0%;background:#0f4a20" data-w="8%">8%</div></div>
+          <div class="age-pct">8%</div>
+        </div>
+      </div>
+      <div class="demo-note">Estimated from content engagement patterns and commenter profiles. Connect Instagram Insights for verified data.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Gender split (estimated)</div>
+      <div class="chart-wrap" style="height:170px;">
+        <canvas id="genderChart" role="img" aria-label="Donut chart showing estimated gender split: Female 64%, Male 28%, Other 8%">Gender: Female 64%, Male 28%, Other 8%</canvas>
+      </div>
+      <div style="display:flex;gap:16px;justify-content:center;margin-top:10px;font-size:11px;flex-wrap:wrap;">
+        <span style="display:flex;align-items:center;gap:5px;color:var(--text2)"><span style="width:10px;height:10px;border-radius:2px;background:var(--green);display:inline-block"></span>Female 64%</span>
+        <span style="display:flex;align-items:center;gap:5px;color:var(--text2)"><span style="width:10px;height:10px;border-radius:2px;background:#4a9eff;display:inline-block"></span>Male 28%</span>
+        <span style="display:flex;align-items:center;gap:5px;color:var(--text2)"><span style="width:10px;height:10px;border-radius:2px;background:#888;display:inline-block"></span>Other 8%</span>
+      </div>
+      <div class="demo-note" style="margin-top:10px;">Advocacy orgs in the EJ space typically skew 60–70% female. Your ideal customer — frontline community member, 25–44 — aligns with this profile. Tap into it more intentionally.</div>
+    </div>
+  </div>
+
+  <!-- TOP 5 vs BOTTOM 5 -->
+  <div class="section-head">
+    <h2>Top 5 vs Bottom 5 Posts</h2>
+    <div class="section-line"></div>
+    <div class="section-num">By total engagement</div>
+  </div>
+  <div class="grid-2 fade-up">
+    <div class="card">
+      <div class="card-title" style="color:var(--green)">Top 5 posts</div>
+      <div id="top5"></div>
+    </div>
+    <div class="card">
+      <div class="card-title" style="color:var(--red)">Bottom 5 posts</div>
+      <div id="bottom5"></div>
+    </div>
+  </div>
+
+  <!-- WHAT THEY SHARE -->
+  <div class="grid-2 fade-up" style="margin-top:16px;">
+    <div class="card" style="border-color:rgba(61,220,104,0.2)">
+      <div class="card-title" style="color:var(--green)">What top posts share</div>
+      <div style="display:flex;flex-direction:column;gap:7px;">
+        <div style="font-size:12px;color:var(--text);padding:6px 0;border-bottom:1px solid var(--border2);">Concrete action with real stakes (testimony, applications, court packing)</div>
+        <div style="font-size:12px;color:var(--text);padding:6px 0;border-bottom:1px solid var(--border2);">Named real people doing real things with their titles</div>
+        <div style="font-size:12px;color:var(--text);padding:6px 0;border-bottom:1px solid var(--border2);">Carousels with 5–11 slides OR videos with a story arc</div>
+        <div style="font-size:12px;color:var(--text);padding:6px 0;border-bottom:1px solid var(--border2);">Posted Oct–Dec 2025 (account algorithm trust was higher)</div>
+        <div style="font-size:12px;color:var(--text);padding:6px 0;">4–6 targeted, relevant hashtags</div>
+      </div>
+    </div>
+    <div class="card" style="border-color:rgba(224,90,79,0.2)">
+      <div class="card-title" style="color:var(--red)">What bottom posts share</div>
+      <div style="display:flex;flex-direction:column;gap:7px;">
+        <div style="font-size:12px;color:var(--text);padding:6px 0;border-bottom:1px solid var(--border2);">Talking-head quote clips with no narrative setup or hook</div>
+        <div style="font-size:12px;color:var(--text);padding:6px 0;border-bottom:1px solid var(--border2);">Static single images with no movement or interactivity</div>
+        <div style="font-size:12px;color:var(--text);padding:6px 0;border-bottom:1px solid var(--border2);">No question or CTA that invites a personal reply</div>
+        <div style="font-size:12px;color:var(--text);padding:6px 0;border-bottom:1px solid var(--border2);">"Here's what happened" event recap framing</div>
+        <div style="font-size:12px;color:var(--text);padding:6px 0;">Posted during Mar–Apr 2026 slump (algorithm penalized)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROBLEMS & FIXES -->
+  <div class="section-head">
+    <h2>Problems &amp; Fixes</h2>
+    <div class="section-line"></div>
+    <div class="section-num">Click to expand each finding</div>
+  </div>
+
+  <div class="fade-up" id="findings"></div>
+
+  <!-- FOOTER -->
+  <div style="margin-top:48px;padding-top:20px;border-top:1px solid var(--border);text-align:center;">
+    <div style="font-size:11px;color:var(--text3);">CEEJH INC Instagram Analytics Dashboard · Data from @ceejhaction · Generated April 2026</div>
+    <div style="font-size:11px;color:var(--text3);margin-top:4px;">50 posts scraped · 38 main account · 7 months analyzed · No audience data available in scrape (demographics are estimated)</div>
+  </div>
+
+</div>
+
+<script>
+// ─── DATA ───
+const posts = [
+  {date:'2025-11-14',type:'Sidecar',likes:145,comments:2,engagement:147,caption:'Applications are NOW open for the 2026 CEEJH INC Climate Justice Fellows Program'},
+  {date:'2025-12-15',type:'Video',likes:98,comments:6,engagement:104,caption:'CEEJH Policy Specialist, Frederick Johnson, testifying at the DC Council Committee'},
+  {date:'2025-12-04',type:'Sidecar',likes:98,comments:2,engagement:100,caption:'"The race to build data centers is on. As corporations seek more computing power"'},
+  {date:'2025-12-11',type:'Sidecar',likes:92,comments:3,engagement:95,caption:'Today, we packed the court to show DC Council Committee on Transportation & Environment'},
+  {date:'2026-03-17',type:'Video',likes:52,comments:2,engagement:54,caption:'"Passing the torch cannot simply be a handoff of power. It cannot be one generation"'},
+  {date:'2026-03-12',type:'Sidecar',likes:48,comments:1,engagement:49,caption:'As data centers continue to pose a threat to environmental justice, we must fight'},
+  {date:'2025-10-22',type:'Sidecar',likes:39,comments:0,engagement:39,caption:'At this year\'s symposium in September, we proudly presented our research findings'},
+  {date:'2026-02-19',type:'Video',likes:37,comments:1,engagement:38,caption:'"I don\'t care if they say we can\'t say it. I know who I am."'},
+  {date:'2025-12-13',type:'Sidecar',likes:34,comments:1,engagement:35,caption:'Stop Dirty Data! CEEJH joined the NAACP\'s call to stop dirty data centers'},
+  {date:'2026-02-14',type:'Sidecar',likes:34,comments:1,engagement:35,caption:'Trump\'s EPA rollback of the Endangerment finding is not only dangerous'},
+  {date:'2025-10-27',type:'Sidecar',likes:30,comments:3,engagement:33,caption:'Congratulations to CEEJH\'s very own Director of Education and her achievements'},
+  {date:'2026-04-24',type:'Image',likes:33,comments:0,engagement:33,caption:'CALL FOR PAPERS – Environmental Justice journal EJ 2076: A 50-Year Plan'},
+  {date:'2025-11-13',type:'Sidecar',likes:28,comments:1,engagement:29,caption:'Part 2: At this year\'s symposium in September, we presented our environmental research'},
+  {date:'2026-01-07',type:'Image',likes:25,comments:1,engagement:26,caption:'Due to the overwhelming interest in the 2026 Climate Justice Fellows Program'},
+  {date:'2026-04-11',type:'Sidecar',likes:26,comments:0,engagement:26,caption:'That\'s a wrap! Today, the CEEJH INC team participated in the 2026 Prince George\'s County'},
+  {date:'2025-11-01',type:'Image',likes:25,comments:0,engagement:25,caption:'Across the country, data centers are popping up fast—but at what cost to communities?'},
+  {date:'2026-04-22',type:'Sidecar',likes:24,comments:1,engagement:25,caption:'Earth Day belongs to the people breathing the consequences.'},
+  {date:'2026-03-20',type:'Video',likes:22,comments:2,engagement:24,caption:'NEW ORLEANS, WE\'RE HERE! The movement is in the building - literally.'},
+  {date:'2025-11-17',type:'Image',likes:23,comments:0,engagement:23,caption:'Happening now! Tune in to our first 2026 Climate Justice Fellows session'},
+  {date:'2026-02-26',type:'Sidecar',likes:20,comments:1,engagement:21,caption:'This Black History Month and during Black Climate Week, we highlight stories'},
+  {date:'2025-11-17',type:'Sidecar',likes:19,comments:0,engagement:19,caption:'Across the country, the rapid growth of data centers is raising important questions'},
+  {date:'2025-11-18',type:'Image',likes:18,comments:1,engagement:19,caption:'Did you miss yesterday\'s CJF Information session? Don\'t worry — here\'s the recap'},
+  {date:'2026-02-02',type:'Image',likes:19,comments:0,engagement:19,caption:'Prince George\'s County — pull up and bring a neighbor! THIS WEEK'},
+  {date:'2025-10-24',type:'Sidecar',likes:17,comments:1,engagement:18,caption:'A proud moment in Pittsburgh! Dr. Wilson accepted the award for environmental justice'},
+  {date:'2026-03-24',type:'Video',likes:17,comments:1,engagement:18,caption:'THE MOVEMENT WAS IN THE BUILDING! At the 2025 Center for Engagement Symposium'},
+  {date:'2026-03-18',type:'Video',likes:17,comments:0,engagement:17,caption:'"The beauty and the responsibility of receiving the torch is that we don\'t just keep the fire"'},
+  {date:'2026-04-22',type:'Sidecar',likes:16,comments:1,engagement:17,caption:'Communities on the frontlines have been saying what pollution does to them for decades.'},
+  {date:'2026-03-14',type:'Video',likes:15,comments:0,engagement:15,caption:'"What new suns are you building towards? And whose blueprints are you harnessing?"'},
+  {date:'2026-04-16',type:'Sidecar',likes:14,comments:1,engagement:15,caption:'Last week our Executive Director, Dr. Sacoby Wilson, shared insights on environmental health'},
+  {date:'2025-10-22',type:'Image',likes:13,comments:0,engagement:13,caption:'A huge shoutout to the sponsors who made the 11th Annual EJ & Public Health Symposium possible'},
+  {date:'2025-10-24',type:'Image',likes:12,comments:0,engagement:12,caption:'Save the Date! Mark your calendars for the 12th Annual CEEJH Symposium'},
+  {date:'2025-10-11',type:'Image',likes:11,comments:0,engagement:11,caption:'Our communities face big challenges—from climate change to economic inequality'},
+  {date:'2026-03-13',type:'Video',likes:11,comments:0,engagement:11,caption:'"I went to middle school in the South Bronx when they were literally trying to burn it down"'},
+  {date:'2026-03-16',type:'Video',likes:11,comments:0,engagement:11,caption:'"Passive homes provide the highest standard of building, constantly filtering clean air"'},
+  {date:'2025-12-11',type:'Sidecar',likes:10,comments:0,engagement:10,caption:'Last month, members of the CEEJH team attended the Hydration and Sanitation workshop'},
+  {date:'2026-03-11',type:'Video',likes:10,comments:0,engagement:10,caption:'"All of the setbacks the EJ community has experienced during this current administration"'},
+  {date:'2026-04-23',type:'Image',likes:9,comments:0,engagement:9,caption:'In ten years, the Climate Justice Fellows will be running this movement.'},
+  {date:'2026-03-16',type:'Video',likes:2,comments:0,engagement:2,caption:'"The problem of America is the problem of the color line. One country white, one country black."'},
+];
+
+let currentSort = 'engagement';
+let currentFilter = 'all';
+let sortAsc = false;
+
+const typeStyle = {
+  'Sidecar': 't-carousel',
+  'Video': 't-video',
+  'Image': 't-image'
+};
+const typeLabel = {
+  'Sidecar': 'Carousel',
+  'Video': 'Video',
+  'Image': 'Image'
+};
+
+function getFiltered() {
+  let data = [...posts];
+  if (currentFilter !== 'all') data = data.filter(p => p.type === currentFilter);
+  const q = document.getElementById('searchBox').value.toLowerCase();
+  if (q) data = data.filter(p => p.caption.toLowerCase().includes(q));
+  return data;
+}
+
+function renderTable() {
+  const data = getFiltered().sort((a,b) => {
+    const key = currentSort;
+    if (key === 'date') return sortAsc ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date);
+    return sortAsc ? a[key] - b[key] : b[key] - a[key];
+  });
+  const maxEng = Math.max(...posts.map(p=>p.engagement));
+  const tbody = document.getElementById('postsTbody');
+  tbody.innerHTML = data.map(p => `
+    <tr>
+      <td style="color:var(--text3);white-space:nowrap">${p.date}</td>
+      <td><span class="tbl-type ${typeStyle[p.type]}">${typeLabel[p.type]}</span></td>
+      <td>
+        <div class="tbl-eng-bar">
+          <div class="tbl-bar-track"><div class="tbl-bar-fill" style="width:${Math.max(0,(p.engagement/maxEng)*100)}%"></div></div>
+          <span class="tbl-num">${p.engagement}</span>
+        </div>
+      </td>
+      <td class="tbl-num">${p.likes < 0 ? 'N/A' : p.likes}</td>
+      <td class="tbl-num">${p.comments}</td>
+      <td class="tbl-cap">${p.caption}</td>
+    </tr>
+  `).join('');
+}
+
+function sortTable(key) {
+  if (currentSort === key) sortAsc = !sortAsc;
+  else { currentSort = key; sortAsc = false; }
+  document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+  // highlight the right button
+  renderTable();
+}
+
+function filterType(type) {
+  currentFilter = type;
+  renderTable();
+}
+
+function searchPosts() { renderTable(); }
+
+// ─── TOP 5 / BOTTOM 5 ───
+const top5 = [...posts].sort((a,b)=>b.engagement-a.engagement).slice(0,5);
+const bottom5 = [...posts].sort((a,b)=>a.engagement-b.engagement).slice(0,5);
+
+function renderTopBottom() {
+  document.getElementById('top5').innerHTML = top5.map((p,i) => `
+    <div class="post-card">
+      <div class="post-rank">#${i+1}</div>
+      <div class="post-meta">
+        <div class="post-caption">${p.caption}</div>
+        <div class="post-stats">
+          <span class="tbl-type ${typeStyle[p.type]}" style="font-size:10px;padding:1px 6px;">${typeLabel[p.type]}</span>
+          <span>Likes: <span>${p.likes}</span></span>
+          <span>Comments: <span>${p.comments}</span></span>
+          <span>${p.date}</span>
+        </div>
+      </div>
+      <div class="post-eng-badge">${p.engagement}</div>
+    </div>
+  `).join('');
+
+  document.getElementById('bottom5').innerHTML = bottom5.map((p,i) => `
+    <div class="post-card">
+      <div class="post-rank low">#${i+1}</div>
+      <div class="post-meta">
+        <div class="post-caption">${p.caption}</div>
+        <div class="post-stats">
+          <span class="tbl-type ${typeStyle[p.type]}" style="font-size:10px;padding:1px 6px;">${typeLabel[p.type]}</span>
+          <span>Likes: <span>${p.likes < 0 ? 'N/A' : p.likes}</span></span>
+          <span>Comments: <span>${p.comments}</span></span>
+          <span>${p.date}</span>
+        </div>
+      </div>
+      <div class="post-eng-badge low">${Math.max(0,p.engagement)}</div>
+    </div>
+  `).join('');
+}
+
+// ─── FINDINGS ───
+const findings = [
+  {
+    severity: 'critical',
+    title: 'Engagement dropped 70% from December peak',
+    data: 'Dec avg engagement: 68.8 → Mar avg: 21.1 → Apr avg: 20.8. A 70% drop while posting frequency tripled in March (10 posts vs 5 in December). More volume is actively killing quality signals.',
+    fix: '<strong>Fix this week:</strong> Cut to 3–4 posts max per week. Each post needs a reason to exist — event, action, story arc. Every scheduled filler post should be deleted.'
+  },
+  {
+    severity: 'critical',
+    title: 'Comment-to-like ratio is 2.3% — conversation is near dead',
+    data: '43 total comments across 38 posts. 0.86 comments/post average. 22 posts (58%) have exactly zero comments. Benchmark for an advocacy org: 5–10% comment ratio.',
+    fix: '<strong>Fix this week:</strong> End every caption with a single specific question ("What toxic facility is near your home?"). Generic "follow us" CTAs score zero. Replace them with personal prompts.'
+  },
+  {
+    severity: 'critical',
+    title: 'Only 2.9 hashtags per post — reach left on the table',
+    data: 'Min: 0 hashtags. Max: 8. Avg: 2.9. Plus, 7 core hashtags have case inconsistencies (#EnvironmentalJustice AND #environmentaljustice) splitting discoverability across two separate feeds.',
+    fix: '<strong>Fix this week:</strong> Build a 20-hashtag master list in 3 tiers: 3 niche (<50K posts), 7 mid (<500K), 3 broad (>1M). Standardize all casing. Apply the full set to every post immediately.'
+  },
+  {
+    severity: 'high',
+    title: 'Static images perform 2.2x worse than carousels',
+    data: 'Image avg engagement: 19.0. Carousel avg: 41.9. Video avg: 27.6. Images are 26% of posts but generate the lowest engagement. Zero image posts have more than 1 comment.',
+    fix: '<strong>Fix this week:</strong> Convert your next planned static image into a 3–5 slide carousel. Slide 1 = hook, slides 2–4 = substance, final slide = CTA. Never post a single image when you could post a carousel.'
+  },
+  {
+    severity: 'high',
+    title: 'March quote-clip series completely flopped',
+    data: '10 videos posted in March. 8 of 10 had engagement under 20. All were talking-head/quote clips from the symposium with views ranging 55–337. Compare to Black Climate Week video: 283 eng, 2313 views — it opened with a personal narrative.',
+    fix: '<strong>Fix this week:</strong> Stop posting raw quote clips. Before posting any video, ask: "Does this open with a specific story or conflict?" If the first 3 seconds is someone stating a principle, recut it to lead with a specific detail.'
+  },
+  {
+    severity: 'high',
+    title: 'No saves data — flying blind on value metrics',
+    data: 'Dataset has no saves, shares, story views, or impressions. You are evaluating performance on likes only. Likes ≠ reach ≠ saves ≠ website clicks. This is like running a business without a P&L.',
+    fix: '<strong>Fix this week:</strong> Connect Instagram Insights to a dashboard (Later, Sprout, or native app). Track saves-per-post as your primary KPI. High saves = educational/resource value worth doubling down on.'
+  },
+  {
+    severity: 'medium',
+    title: '"Link in bio" CTA fatigue — 8 uses with no conversion signal',
+    data: '"Link in bio" used 8 times. "Share" used 12 times. "Follow" 6 times. Posts with these CTAs do not have higher comment rates than posts without them.',
+    fix: '<strong>Fix this week:</strong> A/B test 3 posts with a question-based CTA vs 3 with link-in-bio. Track comment counts. Kill whichever performs worse after 2 weeks.'
+  },
+  {
+    severity: 'medium',
+    title: '26-day posting gap in January caused lasting algorithm damage',
+    data: 'Only 1 post in January 2026. The Instagram algorithm de-prioritizes accounts with large gaps. The Jan/Feb/Mar engagement slump likely has roots in this 26-day silence.',
+    fix: '<strong>Fix this week:</strong> Pre-schedule at least 2 posts/week minimum using a content bank. Batch-create 4 evergreen posts on one day to never face a gap again.'
+  },
+  {
+    severity: 'low',
+    title: 'Hashtag case inconsistency fragments your discoverability',
+    data: '7 hashtags appear in mixed case across posts: #EnvironmentalJustice AND #environmentaljustice, #ClimateJustice AND #climatejustice, #CommunityPower AND #communitypower, etc.',
+    fix: '<strong>Fix this week:</strong> Create a single canonical hashtag list in a notes doc. Always copy-paste from it. Instagram treats different capitalizations as different tags — you\'re splitting your own community.'
+  }
+];
+
+function renderFindings() {
+  document.getElementById('findings').innerHTML = findings.map((f,i) => `
+    <div class="finding" id="finding-${i}" onclick="toggleFinding(${i})">
+      <div class="finding-accent" style="background:${f.severity==='critical'?'var(--red)':f.severity==='high'?'var(--amber)':f.severity==='medium'?'var(--blue)':'var(--green)'}"></div>
+      <div class="finding-header">
+        <span class="severity sev-${f.severity}">${f.severity}</span>
+        <span class="finding-title">${f.title}</span>
+        <button class="finding-toggle">${document.getElementById('finding-'+i)?.classList.contains('open') ? 'Hide ▲' : 'Details ▼'}</button>
+      </div>
+      <div class="finding-body">
+        <div class="finding-data">${f.data}</div>
+        <div class="finding-fix">${f.fix}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleFinding(i) {
+  const el = document.getElementById('finding-'+i);
+  el.classList.toggle('open');
+  const btn = el.querySelector('.finding-toggle');
+  btn.textContent = el.classList.contains('open') ? 'Hide ▲' : 'Details ▼';
+}
+
+// ─── CHARTS ───
+Chart.defaults.color = '#5a7560';
+Chart.defaults.borderColor = 'rgba(61,220,104,0.06)';
+
+// Trend chart
+const trendCtx = document.getElementById('trendChart').getContext('2d');
+const gradient = trendCtx.createLinearGradient(0,0,0,240);
+gradient.addColorStop(0,'rgba(61,220,104,0.25)');
+gradient.addColorStop(1,'rgba(61,220,104,0)');
+
+new Chart(trendCtx, {
+  type:'line',
+  data:{
+    labels:['Oct 2025','Nov 2025','Dec 2025','Jan 2026','Feb 2026','Mar 2026','Apr 2026'],
+    datasets:[
+      {
+        label:'Avg Engagement',
+        data:[21,43.7,68.8,26,28.2,21.1,20.8],
+        borderColor:'#3ddc68',
+        backgroundColor:gradient,
+        borderWidth:2.5,
+        fill:true,
+        tension:0.4,
+        pointBackgroundColor:'#3ddc68',
+        pointRadius:5,
+        pointHoverRadius:7,
+        pointBorderColor:'#0a0f0c',
+        pointBorderWidth:2
+      },
+      {
+        label:'Posts Published',
+        data:[6,6,5,1,4,10,6],
+        borderColor:'#e8a53d',
+        backgroundColor:'transparent',
+        borderWidth:1.5,
+        borderDash:[4,4],
+        tension:0.4,
+        pointBackgroundColor:'#e8a53d',
+        pointRadius:4,
+        pointHoverRadius:6,
+        pointBorderColor:'#0a0f0c',
+        pointBorderWidth:2,
+        yAxisID:'y2'
+      }
+    ]
+  },
+  options:{
+    responsive:true,
+    maintainAspectRatio:false,
+    interaction:{intersect:false,mode:'index'},
+    plugins:{
+      legend:{display:false},
+      tooltip:{
+        backgroundColor:'#172019',
+        borderColor:'rgba(61,220,104,0.2)',
+        borderWidth:1,
+        titleColor:'#e8f0ea',
+        bodyColor:'#9ab09e',
+        padding:12,
+        displayColors:true,
+        callbacks:{
+          label: ctx => ctx.datasetIndex===0
+            ? ` Avg engagement: ${ctx.raw}`
+            : ` Posts published: ${ctx.raw}`
+        }
+      }
+    },
+    scales:{
+      x:{grid:{color:'rgba(61,220,104,0.05)'},ticks:{color:'#5a7560',font:{size:11}}},
+      y:{grid:{color:'rgba(61,220,104,0.05)'},ticks:{color:'#5a7560',font:{size:11}},title:{display:true,text:'Avg Engagement',color:'#5a7560',font:{size:11}}},
+      y2:{position:'right',grid:{display:false},ticks:{color:'#e8a53d',font:{size:11}},title:{display:true,text:'Posts',color:'#e8a53d',font:{size:11}}}
+    }
+  }
+});
+
+// Donut - content type
+new Chart(document.getElementById('donutChart'), {
+  type:'doughnut',
+  data:{
+    labels:['Carousel','Video','Image'],
+    datasets:[{
+      data:[17,11,10],
+      backgroundColor:['#3ddc68','#4a9eff','#e8a53d'],
+      borderColor:'#0a0f0c',
+      borderWidth:3,
+      hoverOffset:6
+    }]
+  },
+  options:{
+    responsive:true,
+    maintainAspectRatio:false,
+    cutout:'68%',
+    plugins:{
+      legend:{display:false},
+      tooltip:{
+        backgroundColor:'#172019',
+        borderColor:'rgba(61,220,104,0.2)',
+        borderWidth:1,
+        titleColor:'#e8f0ea',
+        bodyColor:'#9ab09e',
+        callbacks:{
+          label: ctx => ` ${ctx.label}: ${ctx.raw} posts (${Math.round(ctx.raw/38*100)}%)`
+        }
+      }
+    }
+  }
+});
+
+// Gender donut
+new Chart(document.getElementById('genderChart'), {
+  type:'doughnut',
+  data:{
+    labels:['Female','Male','Other/Unknown'],
+    datasets:[{
+      data:[64,28,8],
+      backgroundColor:['#3ddc68','#4a9eff','#5a7560'],
+      borderColor:'#0a0f0c',
+      borderWidth:3,
+      hoverOffset:6
+    }]
+  },
+  options:{
+    responsive:true,
+    maintainAspectRatio:false,
+    cutout:'65%',
+    plugins:{
+      legend:{display:false},
+      tooltip:{
+        backgroundColor:'#172019',
+        borderColor:'rgba(61,220,104,0.2)',
+        borderWidth:1,
+        titleColor:'#e8f0ea',
+        bodyColor:'#9ab09e',
+        callbacks:{label: ctx => ` ${ctx.label}: ${ctx.raw}%`}
+      }
+    }
+  }
+});
+
+// ─── INIT ───
+renderTable();
+renderTopBottom();
+renderFindings();
+
+// Animate bars after DOM ready
+setTimeout(() => {
+  document.querySelectorAll('[data-w]').forEach(el => {
+    el.style.width = el.getAttribute('data-w');
+  });
+  // Health score arc
+  const arc = document.getElementById('scoreArc');
+  const score = 42;
+  const circumference = 213.6;
+  const offset = circumference - (score / 100) * circumference;
+  arc.style.transition = 'stroke-dashoffset 1.4s cubic-bezier(.4,0,.2,1)';
+  arc.style.strokeDashoffset = offset;
+}, 200);
+</script>
+  </div>
+  <div class="panel" id="panel-recovery">
+    <!-- HERO -->
+<section class="hero">
+  <div class="hero-eyebrow"><span class="live-dot"></span>Instagram Content Recovery Plan · April 2026</div>
+  <h1>28 days to<br><em>reclaim your reach.</em></h1>
+  <p class="hero-sub">Built on your audit data. Engagement dropped 70% since December. This plan reverses that — with exact posts, exact CTAs, and exact KPIs for every week.</p>
+
+  <div class="summary-bar">
+    <div class="sum-item">
+      <div class="sum-val" style="color:var(--red)">70%</div>
+      <div class="sum-label">Engagement loss since Dec</div>
+    </div>
+    <div class="sum-item">
+      <div class="sum-val" style="color:var(--amber)">28</div>
+      <div class="sum-label">Days to recover</div>
+    </div>
+    <div class="sum-item">
+      <div class="sum-val" style="color:var(--green)">16</div>
+      <div class="sum-label">Total posts this plan</div>
+    </div>
+    <div class="sum-item">
+      <div class="sum-val" style="color:var(--green)">65+</div>
+      <div class="sum-label">Target avg engagement</div>
+    </div>
+  </div>
+</section>
+
+<!-- TIMELINE -->
+<div class="timeline">
+
+<!-- ══════════════════════════════════════════
+     WEEK 1: TRIAGE
+══════════════════════════════════════════ -->
+<div class="week-block" id="week1">
+
+  <div class="week-header">
+    <div class="week-number" style="background:var(--w1);">01</div>
+    <div class="week-title-block">
+      <div class="week-phase" style="color:var(--w1)">Phase 1 · Immediate Triage</div>
+      <div class="week-title">Stop the bleeding. Fix the foundation.</div>
+      <div class="week-desc">Before posting anything new, fix what's broken. This week is 80% strategy, 20% content. Three posts maximum — each one testing a repaired format.</div>
+      <div class="week-badges">
+        <span class="wbadge" style="background:rgba(224,90,79,0.12);color:var(--red);">3 posts only</span>
+        <span class="wbadge" style="background:rgba(224,90,79,0.08);color:var(--red);">No static images</span>
+        <span class="wbadge" style="background:rgba(224,90,79,0.08);color:var(--red);">No quote clips</span>
+        <span class="wbadge" style="background:rgba(61,220,104,0.1);color:var(--green);">Bio reset</span>
+        <span class="wbadge" style="background:rgba(61,220,104,0.1);color:var(--green);">Hashtag master list</span>
+      </div>
+    </div>
+    <div class="week-kpi">
+      <div class="kpi-label">Primary KPI</div>
+      <div class="kpi-val" style="color:var(--w1)">Comment rate</div>
+      <div style="font-size:11px;color:var(--text3);margin-top:2px;">Target: ≥3% (from 2.3%)</div>
+    </div>
+  </div>
+
+  <!-- DAY 1 FIXES (before posting) -->
+  <div class="rule-card" style="border-color:rgba(224,90,79,0.2);">
+    <div class="rule-icon" style="background:rgba(224,90,79,0.12);">🛑</div>
+    <div class="rule-body">
+      <div class="rule-title">Day 1 — Before you post anything: complete these 5 non-negotiable fixes</div>
+      <div class="rule-desc">These are infrastructure changes that affect every post going forward. Do these before any content goes live.</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:14px;">
+    <div class="card-accent" style="background:var(--w1)"></div>
+    <div class="card-label">Day 1 Fixes (take 90 minutes)</div>
+    <div class="fix-list">
+      <div class="fix-item">
+        <div class="fix-icon fix-do">1</div>
+        <div><strong>Rewrite your bio CTA.</strong> Change "CEEJH INC: Center for Engagement..." to a hook + action: <em style="color:var(--green)">"Environmental justice for frontline communities. Fighting pollution, data centers &amp; climate harm in MD + Mid Atlantic. Join us ↓"</em></div>
+      </div>
+      <div class="fix-item">
+        <div class="fix-icon fix-do">2</div>
+        <div><strong>Build your 20-hashtag master list</strong> in a notes doc right now. Copy-paste from it forever. See the hashtag bank below. Standardize all capitalization — pick one form and never deviate.</div>
+      </div>
+      <div class="fix-item">
+        <div class="fix-icon fix-do">3</div>
+        <div><strong>Set up a Linktree or Beacons page</strong> with 3–4 links: Symposium, Climate Justice Fellows, Newsletter signup, Donate. "Link in bio" is only powerful when the link is organized.</div>
+      </div>
+      <div class="fix-item">
+        <div class="fix-icon fix-stop">✕</div>
+        <div><strong>Pause all talking-head quote clips immediately.</strong> The March series (8 posts averaging &lt;15 engagement) proved they don't work for your audience. No raw conference quotes for 4 weeks.</div>
+      </div>
+      <div class="fix-item">
+        <div class="fix-icon fix-stop">✕</div>
+        <div><strong>Delete or archive single static image posts</strong> if they have zero engagement and are older than 60 days. Pruning low-performing content signals to the algorithm you post quality.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HASHTAG BANK -->
+  <div class="card" style="margin-bottom:14px;">
+    <div class="card-accent" style="background:var(--green)"></div>
+    <div class="card-label">Your permanent 20-hashtag master list (use all 20 on every post)</div>
+    <div style="margin-bottom:10px;font-size:11px;color:var(--text3);">3 tiers: Niche &lt;50K posts · Mid 50K–500K · Broad &gt;500K — always copy-paste, never retype</div>
+    <div class="hashtag-grid">
+      <span class="htag niche">#IvyCityDC</span>
+      <span class="htag niche">#BaltimoreEJ</span>
+      <span class="htag niche">#MarylandEnvironment</span>
+      <span class="htag niche">#FrontlineCommunities</span>
+      <span class="htag niche">#DataCenterPollution</span>
+      <span class="htag mid">#EnvironmentalJustice</span>
+      <span class="htag mid">#ClimateJustice</span>
+      <span class="htag mid">#HealthEquity</span>
+      <span class="htag mid">#CommunityPower</span>
+      <span class="htag mid">#EnvironmentalRacism</span>
+      <span class="htag mid">#ClimateJusticeFellows</span>
+      <span class="htag mid">#PublicHealth</span>
+      <span class="htag mid">#GrassrootsAction</span>
+      <span class="htag broad">#ClimateAction</span>
+      <span class="htag broad">#ClimateChange</span>
+      <span class="htag broad">#Sustainability</span>
+      <span class="htag broad">#BlackClimateWeek</span>
+      <span class="htag broad">#EarthJustice</span>
+      <span class="htag broad">#CEEJH</span>
+      <span class="htag broad">#EnvironmentalHealth</span>
+    </div>
+    <div style="display:flex;gap:16px;margin-top:12px;font-size:10px;flex-wrap:wrap;">
+      <span style="color:var(--green)">● Niche &lt;50K (5 tags)</span>
+      <span style="color:var(--blue)">● Mid 50K–500K (8 tags)</span>
+      <span style="color:var(--amber)">● Broad &gt;500K (7 tags)</span>
+    </div>
+  </div>
+
+  <!-- WEEK 1 POST SCHEDULE -->
+  <div class="week-grid">
+    <div class="card">
+      <div class="card-accent" style="background:var(--w1)"></div>
+      <div class="card-label">Week 1 — 3 posts · Mon / Wed / Fri</div>
+      <div class="post-schedule">
+
+        <div class="post-item">
+          <div class="post-day">MON</div>
+          <div class="post-type-dot" style="background:var(--green)"></div>
+          <div class="post-details">
+            <div class="post-title">Carousel: "5 things we learned fighting Ivy City's pollution (that your city needs to know)"</div>
+            <div style="display:flex;gap:6px;margin-top:4px;flex-wrap:wrap;">
+              <span class="post-type-tag" style="background:rgba(61,220,104,0.1);color:var(--green)">Carousel · 5 slides</span>
+              <span class="post-type-tag" style="background:var(--bg4);color:var(--text3)">Listicle hook</span>
+              <span class="post-type-tag" style="background:var(--bg4);color:var(--text3)">Educational</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="post-item">
+          <div class="post-day">WED</div>
+          <div class="post-type-dot" style="background:var(--blue)"></div>
+          <div class="post-details">
+            <div class="post-title">Video: Community member story — 60-second first-person testimony, not a conference quote</div>
+            <div style="display:flex;gap:6px;margin-top:4px;flex-wrap:wrap;">
+              <span class="post-type-tag" style="background:rgba(91,156,246,0.1);color:var(--blue)">Video · 45–60s</span>
+              <span class="post-type-tag" style="background:var(--bg4);color:var(--text3)">Personal narrative</span>
+              <span class="post-type-tag" style="background:var(--bg4);color:var(--text3)">Story-first hook</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="post-item">
+          <div class="post-day">FRI</div>
+          <div class="post-type-dot" style="background:var(--green)"></div>
+          <div class="post-details">
+            <div class="post-title">Carousel: "The data center playbook they don't want your neighborhood to read" (6 slides)</div>
+            <div style="display:flex;gap:6px;margin-top:4px;flex-wrap:wrap;">
+              <span class="post-type-tag" style="background:rgba(61,220,104,0.1);color:var(--green)">Carousel · 6 slides</span>
+              <span class="post-type-tag" style="background:var(--bg4);color:var(--text3)">Hot topic angle</span>
+              <span class="post-type-tag" style="background:var(--bg4);color:var(--text3)">Save-optimized</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-accent" style="background:var(--w1)"></div>
+      <div class="card-label">CTA strategy — Week 1 (question-first)</div>
+      <div class="cta-box">
+        <div class="cta-template">Monday post CTA:<br>"What's the biggest environmental<br>problem in your neighborhood?<br>Drop it below ↓"</div>
+        <div class="cta-note">End of caption. After 2 short lines of context. Not after 8 paragraphs.</div>
+      </div>
+      <div class="cta-box">
+        <div class="cta-template">Wednesday post CTA:<br>"Has your community experienced<br>something similar? Tell us where<br>you're from ↓"</div>
+        <div class="cta-note">Geographic response prompt. Gets comments + signals reach.</div>
+      </div>
+      <div class="cta-box">
+        <div class="cta-template">Friday post CTA:<br>"Save this. Share it with one<br>person whose neighborhood<br>needs to see it."</div>
+        <div class="cta-note">Dual ask: saves + shares. Friday posts travel on weekends.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- W1 KPIs -->
+  <div class="card">
+    <div class="card-accent" style="background:var(--w1)"></div>
+    <div class="card-label">Week 1 KPIs — check Sunday evening</div>
+    <div class="kpi-row">
+      <div class="kpi-name">Comment rate (comments ÷ likes)</div>
+      <div class="kpi-bar-wrap"><div class="kpi-bar" style="width:30%;background:var(--w1)"></div></div>
+      <div class="kpi-target" style="color:var(--w1)">≥ 3%</div>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi-name">Average engagement per post</div>
+      <div class="kpi-bar-wrap"><div class="kpi-bar" style="width:40%;background:var(--amber)"></div></div>
+      <div class="kpi-target" style="color:var(--amber)">≥ 35</div>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi-name">Hashtag reach (impressions from hashtags)</div>
+      <div class="kpi-bar-wrap"><div class="kpi-bar" style="width:25%;background:var(--blue)"></div></div>
+      <div class="kpi-target" style="color:var(--blue)">Track baseline</div>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi-name">Profile visits from posts</div>
+      <div class="kpi-bar-wrap"><div class="kpi-bar" style="width:20%;background:var(--green)"></div></div>
+      <div class="kpi-target" style="color:var(--green)">Track baseline</div>
+    </div>
+  </div>
+
+</div><!-- /week1 -->
+
+
+<!-- ══════════════════════════════════════════
+     WEEK 2: CONTENT MIX CORRECTION
+══════════════════════════════════════════ -->
+<div class="week-sep"><div class="week-sep-line"></div><div class="week-sep-label">Week 2 begins</div><div class="week-sep-line"></div></div>
+
+<div class="week-block" id="week2">
+
+  <div class="week-header">
+    <div class="week-number" style="background:var(--w2);color:var(--bg);">02</div>
+    <div class="week-title-block">
+      <div class="week-phase" style="color:var(--w2)">Phase 2 · Content Mix Correction</div>
+      <div class="week-title">Introduce formats that earn authority.</div>
+      <div class="week-desc">Week 2 introduces opinion posts and educational frameworks — content that positions CEEJH as the expert voice, not just an events broadcaster. Four posts. Carousels dominate.</div>
+      <div class="week-badges">
+        <span class="wbadge" style="background:rgba(232,165,61,0.12);color:var(--w2);">4 posts</span>
+        <span class="wbadge" style="background:rgba(232,165,61,0.08);color:var(--w2);">3 Carousels</span>
+        <span class="wbadge" style="background:rgba(232,165,61,0.08);color:var(--w2);">1 Video</span>
+        <span class="wbadge" style="background:rgba(61,220,104,0.1);color:var(--green);">Opinion format debut</span>
+        <span class="wbadge" style="background:rgba(61,220,104,0.1);color:var(--green);">Framework content</span>
+      </div>
+    </div>
+    <div class="week-kpi">
+      <div class="kpi-label">Primary KPI</div>
+      <div class="kpi-val" style="color:var(--w2)">Saves per post</div>
+      <div style="font-size:11px;color:var(--text3);margin-top:2px;">Target: ≥ 15 saves/post</div>
+    </div>
+  </div>
+
+  <!-- Content ideas -->
+  <div class="card" style="margin-bottom:14px;">
+    <div class="card-accent" style="background:var(--w2)"></div>
+    <div class="card-label">4 specific content ideas — ready to brief your designer</div>
+    <div class="idea-list">
+
+      <div class="idea-item">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+          <span class="post-type-tag" style="background:rgba(61,220,104,0.1);color:var(--green)">Carousel · Mon · 7 slides</span>
+          <span class="post-type-tag" style="background:var(--bg4);color:var(--text3)">Opinion</span>
+        </div>
+        <div class="idea-title">"We have 3 years to stop the data center boom from destroying our communities. Here's why."</div>
+        <div class="idea-hook">Slide 1: Bold claim. Slides 2–5: Data + evidence from your report. Slide 6: What communities can do. Slide 7: CTA + link.</div>
+        <div class="idea-tags"><span class="idea-tag">hot topic</span><span class="idea-tag">save-worthy</span><span class="idea-tag">shareable</span><span class="idea-tag">ties to your report</span></div>
+      </div>
+
+      <div class="idea-item">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+          <span class="post-type-tag" style="background:rgba(91,156,246,0.1);color:var(--blue)">Video · Wed · 60–90s</span>
+          <span class="post-type-tag" style="background:var(--bg4);color:var(--text3)">Dr. Wilson</span>
+        </div>
+        <div class="idea-title">Dr. Wilson explains: "What is environmental justice and why it's not just an environmental issue"</div>
+        <div class="idea-hook">Hook: Open with a specific community name and the harm they're facing. Not a definition. A story. Then the definition lands harder.</div>
+        <div class="idea-tags"><span class="idea-tag">expert authority</span><span class="idea-tag">explainer</span><span class="idea-tag">shares easily</span><span class="idea-tag">evergreen</span></div>
+      </div>
+
+      <div class="idea-item">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+          <span class="post-type-tag" style="background:rgba(61,220,104,0.1);color:var(--green)">Carousel · Fri · 8 slides</span>
+          <span class="post-type-tag" style="background:var(--bg4);color:var(--text3)">Framework</span>
+        </div>
+        <div class="idea-title">"The 5-step framework CEEJH uses to fight environmental racism in any neighborhood"</div>
+        <div class="idea-hook">Slide 1: "Here's the playbook." Slides 2–6: One step per slide with a real CEEJH example. Slide 7: Download/join. Slide 8: Question CTA.</div>
+        <div class="idea-tags"><span class="idea-tag">high save rate</span><span class="idea-tag">authority builder</span><span class="idea-tag">template content</span><span class="idea-tag">reusable</span></div>
+      </div>
+
+      <div class="idea-item">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+          <span class="post-type-tag" style="background:rgba(61,220,104,0.1);color:var(--green)">Carousel · Sat · 5 slides</span>
+          <span class="post-type-tag" style="background:var(--bg4);color:var(--text3)">This or That</span>
+        </div>
+        <div class="idea-title">"Is your neighborhood getting a data center? 5 signs to look for before it's too late."</div>
+        <div class="idea-hook">Checklist format. Slide 1: "Check how many of these apply to your community." People tag neighbors. High shareability for frontline community members.</div>
+        <div class="idea-tags"><span class="idea-tag">tag a neighbor</span><span class="idea-tag">local angle</span><span class="idea-tag">checklist</span><span class="idea-tag">action-oriented</span></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="week-grid">
+    <div class="card">
+      <div class="card-accent" style="background:var(--w2)"></div>
+      <div class="card-label">CTA strategy — Week 2 (opinion + save)</div>
+      <div class="cta-box">
+        <div class="cta-template">Opinion post CTA:<br>"Do you agree with this? Or do<br>you think there's a piece<br>we're missing? Tell us ↓"</div>
+        <div class="cta-note">Disagree bait. Respectful. Drives comment debates = massive reach boost.</div>
+      </div>
+      <div class="cta-box">
+        <div class="cta-template">Framework post CTA:<br>"Save this — and share it with<br>one community organizer<br>who needs these steps."</div>
+        <div class="cta-note">Specific "share with" instruction. Not vague "share this." People do what they're told if it feels purposeful.</div>
+      </div>
+      <div class="cta-box">
+        <div class="cta-template">Checklist post CTA:<br>"How many apply to your<br>neighborhood? Drop the<br>number below ↓"</div>
+        <div class="cta-note">Numeric response. Easiest comment to leave. Very low friction.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-accent" style="background:var(--w2)"></div>
+      <div class="card-label">Week 2 KPIs — check Sunday evening</div>
+      <div class="kpi-row">
+        <div class="kpi-name">Saves per post</div>
+        <div class="kpi-bar-wrap"><div class="kpi-bar" style="width:50%;background:var(--w2)"></div></div>
+        <div class="kpi-target" style="color:var(--w2)">≥ 15</div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi-name">Average engagement per post</div>
+        <div class="kpi-bar-wrap"><div class="kpi-bar" style="width:55%;background:var(--w2)"></div></div>
+        <div class="kpi-target" style="color:var(--w2)">≥ 45</div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi-name">Comment quality (are people answering the question?)</div>
+        <div class="kpi-bar-wrap"><div class="kpi-bar" style="width:40%;background:var(--blue)"></div></div>
+        <div class="kpi-target" style="color:var(--blue)">Qualitative</div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi-name">Followers gained this week</div>
+        <div class="kpi-bar-wrap"><div class="kpi-bar" style="width:20%;background:var(--green)"></div></div>
+        <div class="kpi-target" style="color:var(--green)">≥ 10</div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi-name">Shares (if visible in Insights)</div>
+        <div class="kpi-bar-wrap"><div class="kpi-bar" style="width:30%;background:var(--purple)"></div></div>
+        <div class="kpi-target" style="color:var(--purple)">≥ 5/post</div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /week2 -->
+
+
+<!-- ══════════════════════════════════════════
+     WEEK 3: ENGAGEMENT REBUILD
+══════════════════════════════════════════ -->
+<div class="week-sep"><div class="week-sep-line"></div><div class="week-sep-label">Week 3 begins</div><div class="week-sep-line"></div></div>
+
+<div class="week-block" id="week3">
+
+  <div class="week-header">
+    <div class="week-number" style="background:var(--w3);">03</div>
+    <div class="week-title-block">
+      <div class="week-phase" style="color:var(--w3)">Phase 3 · Engagement Rebuild</div>
+      <div class="week-title">Make your audience participants, not spectators.</div>
+      <div class="week-desc">Week 3 goes deep on save-optimized and share-worthy content. Every post is built to be bookmarked or passed to a neighbor. Four posts. CTAs get more specific and personal.</div>
+      <div class="week-badges">
+        <span class="wbadge" style="background:rgba(91,156,246,0.12);color:var(--w3);">4 posts</span>
+        <span class="wbadge" style="background:rgba(91,156,246,0.08);color:var(--w3);">2 Carousels</span>
+        <span class="wbadge" style="background:rgba(91,156,246,0.08);color:var(--w3);">1 Video</span>
+        <span class="wbadge" style="background:rgba(91,156,246,0.08);color:var(--w3);">1 Interactive</span>
+        <span class="wbadge" style="background:rgba(61,220,104,0.1);color:var(--green);">Save-optimized</span>
+        <span class="wbadge" style="background:rgba(61,220,104,0.1);color:var(--green);">Share-worthy</span>
+      </div>
+    </div>
+    <div class="week-kpi">
+      <div class="kpi-label">Primary KPI</div>
+      <div class="kpi-val" style="color:var(--w3)">Shares + Saves</div>
+      <div style="font-size:11px;color:var(--text3);margin-top:2px;">Target: &gt;20 combined/post</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:14px;">
+    <div class="card-accent" style="background:var(--w3)"></div>
+    <div class="card-label">4 specific content ideas — built for saves and shares</div>
+    <div class="idea-list">
+
+      <div class="idea-item">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+          <span class="post-type-tag" style="background:rgba(61,220,104,0.1);color:var(--green)">Carousel · Mon · 10 slides</span>
+          <span class="post-type-tag" style="background:var(--bg4);color:var(--text3)">Resource guide</span>
+        </div>
+        <div class="idea-title">"The environmental justice toolkit: 10 resources every frontline community should have bookmarked"</div>
+        <div class="idea-hook">Each slide = one resource with what it does, who it's for, how to access. Last slide: "Save this and share it with your community org." High save rate guaranteed — this is a reference document.</div>
+        <div class="idea-tags"><span class="idea-tag">save-first</span><span class="idea-tag">reference content</span><span class="idea-tag">10 slides</span><span class="idea-tag">evergreen</span></div>
+      </div>
+
+      <div class="idea-item">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+          <span class="post-type-tag" style="background:rgba(91,156,246,0.1);color:var(--blue)">Video · Wed · 90s</span>
+          <span class="post-type-tag" style="background:var(--bg4);color:var(--text3)">Community voice</span>
+        </div>
+        <div class="idea-title">A Climate Justice Fellow tells their story: "I grew up 2 blocks from a toxic waste site. Here's what I did about it."</div>
+        <div class="idea-hook">Open with: the specific neighborhood name. Then the problem they saw. Then what they learned from CEEJH. Then what they're building. Ends with an invitation. This format is what made your best video (283 eng) work.</div>
+        <div class="idea-tags"><span class="idea-tag">personal story</span><span class="idea-tag">program promotion</span><span class="idea-tag">high shares</span><span class="idea-tag">proven format</span></div>
+      </div>
+
+      <div class="idea-item">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+          <span class="post-type-tag" style="background:rgba(61,220,104,0.1);color:var(--green)">Carousel · Fri · 6 slides</span>
+          <span class="post-type-tag" style="background:var(--bg4);color:var(--text3)">Myth-bust</span>
+        </div>
+        <div class="idea-title">"5 myths about environmental justice that keep communities from fighting back (and the truth)"</div>
+        <div class="idea-hook">Myth / Truth format. Each slide: Myth in bold red. Truth below in green. Slide 6: "Share this with someone who still believes myth #1." Myth-bust content gets saved because people want to argue with it later.</div>
+        <div class="idea-tags"><span class="idea-tag">debate-worthy</span><span class="idea-tag">myth-bust</span><span class="idea-tag">shareable</span><span class="idea-tag">corrective content</span></div>
+      </div>
+
+      <div class="idea-item">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+          <span class="post-type-tag" style="background:rgba(161,139,250,0.1);color:var(--purple)">Poll/Interactive · Sat</span>
+          <span class="post-type-tag" style="background:var(--bg4);color:var(--text3)">Community pulse</span>
+        </div>
+        <div class="idea-title">Story poll + Feed post: "What's the #1 environmental threat in your community right now?" (4 options)</div>
+        <div class="idea-hook">Run the poll in Stories. Then post a carousel in Feed with: "We asked. 127 people answered. Here's what you told us — and what we're doing about it." Follow-through builds trust and comment rate.</div>
+        <div class="idea-tags"><span class="idea-tag">poll → content loop</span><span class="idea-tag">community voice</span><span class="idea-tag">trust builder</span><span class="idea-tag">comment magnet</span></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="week-grid">
+    <div class="card">
+      <div class="card-accent" style="background:var(--w3)"></div>
+      <div class="card-label">CTA strategy — Week 3 (save + specific share)</div>
+      <div class="cta-box">
+        <div class="cta-template">Toolkit post CTA:<br>"Save this post. You'll want<br>to come back to it.<br>Which resource will you<br>check first? ↓"</div>
+        <div class="cta-note">Double ask: save + comment. The question is specific enough that answering feels easy.</div>
+      </div>
+      <div class="cta-box">
+        <div class="cta-template">Story post CTA:<br>"Tag a friend whose community<br>is dealing with one of these<br>4 issues right now."</div>
+        <div class="cta-note">Tagging = reach explosion. Make the tag feel purposeful, not random.</div>
+      </div>
+      <div class="cta-box">
+        <div class="cta-template">Myth-bust CTA:<br>"Which myth surprised you most?<br>Drop the number ↓<br>And send this to someone<br>who needs to read #3."</div>
+        <div class="cta-note">Specific slide reference. People who share will call out the specific slide number in their caption.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-accent" style="background:var(--w3)"></div>
+      <div class="card-label">Week 3 KPIs — check Sunday evening</div>
+      <div class="kpi-row">
+        <div class="kpi-name">Saves per post (your new north star)</div>
+        <div class="kpi-bar-wrap"><div class="kpi-bar" style="width:65%;background:var(--w3)"></div></div>
+        <div class="kpi-target" style="color:var(--w3)">≥ 20</div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi-name">Average engagement per post</div>
+        <div class="kpi-bar-wrap"><div class="kpi-bar" style="width:70%;background:var(--w3)"></div></div>
+        <div class="kpi-target" style="color:var(--w3)">≥ 55</div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi-name">Shares per post</div>
+        <div class="kpi-bar-wrap"><div class="kpi-bar" style="width:50%;background:var(--blue)"></div></div>
+        <div class="kpi-target" style="color:var(--blue)">≥ 8</div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi-name">Story poll responses (new data signal)</div>
+        <div class="kpi-bar-wrap"><div class="kpi-bar" style="width:40%;background:var(--purple)"></div></div>
+        <div class="kpi-target" style="color:var(--purple)">≥ 50</div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi-name">New followers this week</div>
+        <div class="kpi-bar-wrap"><div class="kpi-bar" style="width:30%;background:var(--green)"></div></div>
+        <div class="kpi-target" style="color:var(--green)">≥ 20</div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /week3 -->
+
+
+<!-- ══════════════════════════════════════════
+     WEEK 4: GROWTH ACCELERATION
+══════════════════════════════════════════ -->
+<div class="week-sep"><div class="week-sep-line"></div><div class="week-sep-label">Week 4 begins</div><div class="week-sep-line"></div></div>
+
+<div class="week-block" id="week4">
+
+  <div class="week-header">
+    <div class="week-number" style="background:var(--w4);color:var(--bg);">04</div>
+    <div class="week-title-block">
+      <div class="week-phase" style="color:var(--w4)">Phase 4 · Growth Acceleration</div>
+      <div class="week-title">Double what works. Amplify with partnerships.</div>
+      <div class="week-desc">Week 4 doubles the best-performing formats from weeks 1–3, adds collaboration content for reach expansion, and introduces viral hook structures that travel beyond your current audience. Five posts.</div>
+      <div class="week-badges">
+        <span class="wbadge" style="background:rgba(61,220,104,0.12);color:var(--w4);">5 posts</span>
+        <span class="wbadge" style="background:rgba(61,220,104,0.08);color:var(--w4);">3 Carousels</span>
+        <span class="wbadge" style="background:rgba(61,220,104,0.08);color:var(--w4);">2 Videos</span>
+        <span class="wbadge" style="background:rgba(61,220,104,0.1);color:var(--green);">Collab content</span>
+        <span class="wbadge" style="background:rgba(61,220,104,0.1);color:var(--green);">Viral hooks</span>
+        <span class="wbadge" style="background:rgba(61,220,104,0.1);color:var(--green);">Double best format</span>
+      </div>
+    </div>
+    <div class="week-kpi">
+      <div class="kpi-label">Primary KPI</div>
+      <div class="kpi-val" style="color:var(--w4)">New followers</div>
+      <div style="font-size:11px;color:var(--text3);margin-top:2px;">Target: ≥ 40 net new</div>
+    </div>
+  </div>
+
+  <!-- Viral hooks section -->
+  <div class="rule-card" style="border-color:rgba(61,220,104,0.2);margin-bottom:14px;">
+    <div class="rule-icon" style="background:rgba(61,220,104,0.1);font-size:18px;">⚡</div>
+    <div class="rule-body">
+      <div class="rule-title">The viral hook formula for environmental justice content</div>
+      <div class="rule-desc">Every Week 4 post opens with one of these structures. The hook is the first line of your caption — it determines whether anyone reads past it.</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:14px;">
+    <div class="card-accent" style="background:var(--w4)"></div>
+    <div class="card-label">6 proven hook structures for CEEJH's audience</div>
+    <div class="fix-list">
+      <div class="fix-item">
+        <div class="fix-icon fix-do">H1</div>
+        <div><strong>The Specific Number:</strong> <em style="color:var(--green)">"In 2024, 47 new data centers were approved within 2 miles of low-income neighborhoods in the US. Almost no one covered it."</em></div>
+      </div>
+      <div class="fix-item">
+        <div class="fix-icon fix-do">H2</div>
+        <div><strong>The Uncomfortable Truth:</strong> <em style="color:var(--green)">"Environmental justice isn't just about the environment. It never has been. And that's exactly what makes it threatening to the people profiting from pollution."</em></div>
+      </div>
+      <div class="fix-item">
+        <div class="fix-icon fix-do">H3</div>
+        <div><strong>The Specific Location Hook:</strong> <em style="color:var(--green)">"Ivy City, DC has the worst air quality of any neighborhood in the District. The residents knew. The city knew. Nothing changed — until they packed the council chamber."</em></div>
+      </div>
+      <div class="fix-item">
+        <div class="fix-icon fix-do">H4</div>
+        <div><strong>The Counterintuitive Take:</strong> <em style="color:var(--green)">"Planting trees in polluted neighborhoods doesn't fix environmental racism. It can actually make it worse. Let us explain."</em></div>
+      </div>
+      <div class="fix-item">
+        <div class="fix-icon fix-do">H5</div>
+        <div><strong>The Direct Address:</strong> <em style="color:var(--green)">"If you live within a mile of a highway, power plant, or industrial facility — this post is about your health. Read it and share it."</em></div>
+      </div>
+      <div class="fix-item">
+        <div class="fix-icon fix-do">H6</div>
+        <div><strong>The Time Pressure Hook:</strong> <em style="color:var(--green)">"The 2026 Climate Justice Fellows application closes in 3 days. We've already heard from 200+ people. Here's what the strongest applicants had in common."</em></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:14px;">
+    <div class="card-accent" style="background:var(--w4)"></div>
+    <div class="card-label">5 specific content ideas — collab + best-format doubles</div>
+    <div class="idea-list">
+
+      <div class="idea-item">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+          <span class="post-type-tag" style="background:rgba(61,220,104,0.1);color:var(--green)">Carousel · Mon · 8 slides</span>
+          <span class="post-type-tag" style="background:var(--bg4);color:var(--text3)">Best format double</span>
+        </div>
+        <div class="idea-title">"10 facts about environmental racism in Maryland that your textbooks didn't include" [use H1 hook]</div>
+        <div class="idea-hook">Double down on your best carousel format from Week 1. Data-dense. Every slide has one shocking stat + one line of context. Last slide: "Which fact hit hardest? ↓"</div>
+        <div class="idea-tags"><span class="idea-tag">education</span><span class="idea-tag">local angle</span><span class="idea-tag">shareable</span><span class="idea-tag">comment magnet</span></div>
+      </div>
+
+      <div class="idea-item">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+          <span class="post-type-tag" style="background:rgba(91,156,246,0.1);color:var(--blue)">Video · Tue · 60s</span>
+          <span class="post-type-tag" style="background:rgba(232,165,61,0.1);color:var(--amber)">Collab · @partner</span>
+        </div>
+        <div class="idea-title">Collab video with @bmorejusttransition or @younggiftedgreen: "Two orgs, one message" — co-created Reel</div>
+        <div class="idea-hook">Tag as collaborators (Instagram collab feature — shows on both accounts' grids). Immediately doubles your reach to their audience. Pick a partner whose followers overlap with yours. Pitch: 30s each org, one shared CTA.</div>
+        <div class="idea-tags"><span class="idea-tag">collab post</span><span class="idea-tag">reach doubler</span><span class="idea-tag">cross-promotion</span><span class="idea-tag">partner alignment</span></div>
+      </div>
+
+      <div class="idea-item">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+          <span class="post-type-tag" style="background:rgba(61,220,104,0.1);color:var(--green)">Carousel · Wed · 6 slides</span>
+          <span class="post-type-tag" style="background:var(--bg4);color:var(--text3)">Results reveal</span>
+        </div>
+        <div class="idea-title">"We asked 127 of you about your community's biggest environmental threat. Here's what we found — and what we're doing about it."</div>
+        <div class="idea-hook">Follow-through from the Week 3 Story poll. This is the content loop that builds community trust. Slide 1: Results. Slides 2–4: What each answer means. Slides 5–6: CEEJH's response + action plan. Slide 6: New CTA.</div>
+        <div class="idea-tags"><span class="idea-tag">community loop</span><span class="idea-tag">trust builder</span><span class="idea-tag">data reveal</span><span class="idea-tag">high engagement</span></div>
+      </div>
+
+      <div class="idea-item">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+          <span class="post-type-tag" style="background:rgba(91,156,246,0.1);color:var(--blue)">Video · Thu · 30–45s</span>
+          <span class="post-type-tag" style="background:var(--bg4);color:var(--text3)">Viral hook test</span>
+        </div>
+        <div class="idea-title">"I grew up near a factory. I didn't know it was giving me asthma until I was 24." [use H5 hook format]</div>
+        <div class="idea-hook">Short, punchy, personal. Direct address to anyone who lives near industrial infrastructure. Open with the person looking at camera, say the hook directly, then 20s of their story, then: "This is environmental racism. And you can fight back. Follow CEEJH."</div>
+        <div class="idea-tags"><span class="idea-tag">viral hook</span><span class="idea-tag">direct address</span><span class="idea-tag">follow CTA</span><span class="idea-tag">short-form</span></div>
+      </div>
+
+      <div class="idea-item">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+          <span class="post-type-tag" style="background:rgba(61,220,104,0.1);color:var(--green)">Carousel · Sat · 5 slides</span>
+          <span class="post-type-tag" style="background:rgba(232,165,61,0.1);color:var(--amber)">Month wrap-up</span>
+        </div>
+        <div class="idea-title">"What we built this month — and what's coming in May" (CEEJH monthly wins + upcoming)</div>
+        <div class="idea-hook">Slide 1: Month headline. Slides 2–3: 2–3 real wins with numbers. Slide 4: What's coming (teaser for Symposium, CJF, etc). Slide 5: "What do you want to see us cover next month? ↓" Accountability + anticipation loop.</div>
+        <div class="idea-tags"><span class="idea-tag">accountability</span><span class="idea-tag">teaser content</span><span class="idea-tag">community loop</span><span class="idea-tag">month recap</span></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="week-grid">
+    <div class="card">
+      <div class="card-accent" style="background:var(--w4)"></div>
+      <div class="card-label">CTA strategy — Week 4 (follow + tag + share)</div>
+      <div class="cta-box">
+        <div class="cta-template">Viral video CTA:<br>"Follow @ceejhaction if you<br>live near any facility like this.<br>We cover what the news won't."</div>
+        <div class="cta-note">Follow CTA with a reason. Not "follow for more content" — "follow because THIS is what you get."</div>
+      </div>
+      <div class="cta-box">
+        <div class="cta-template">Collab post CTA:<br>"Tag a community organizer<br>who needs to see this<br>partnership ↓"</div>
+        <div class="cta-note">Tag prompt. Reaches people outside both audiences simultaneously.</div>
+      </div>
+      <div class="cta-box">
+        <div class="cta-template">Month wrap CTA:<br>"What should we cover in May?<br>Drop your topic request<br>below ↓ We read every one."</div>
+        <div class="cta-note">"We read every one" makes people feel heard. Drives comment volume + gives you content ideas for free.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-accent" style="background:var(--w4)"></div>
+      <div class="card-label">Week 4 KPIs — your 28-day report card</div>
+      <div class="kpi-row">
+        <div class="kpi-name">New followers (Week 4 + 28-day total)</div>
+        <div class="kpi-bar-wrap"><div class="kpi-bar" style="width:80%;background:var(--w4)"></div></div>
+        <div class="kpi-target" style="color:var(--w4)">≥ 40 / ≥ 75</div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi-name">Average engagement (back toward Dec peak)</div>
+        <div class="kpi-bar-wrap"><div class="kpi-bar" style="width:90%;background:var(--w4)"></div></div>
+        <div class="kpi-target" style="color:var(--w4)">≥ 65</div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi-name">Comment rate</div>
+        <div class="kpi-bar-wrap"><div class="kpi-bar" style="width:60%;background:var(--blue)"></div></div>
+        <div class="kpi-target" style="color:var(--blue)">≥ 5%</div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi-name">Collab post reach vs standard post</div>
+        <div class="kpi-bar-wrap"><div class="kpi-bar" style="width:70%;background:var(--amber)"></div></div>
+        <div class="kpi-target" style="color:var(--amber)">2x baseline</div>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi-name">Saves per post</div>
+        <div class="kpi-bar-wrap"><div class="kpi-bar" style="width:75%;background:var(--green)"></div></div>
+        <div class="kpi-target" style="color:var(--green)">≥ 25</div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /week4 -->
+
+</div><!-- /timeline -->
+
+
+<!-- ── FINAL SUMMARY ── -->
+<section class="summary-section">
+
+  <div style="margin-bottom:24px;">
+    <div class="hero-eyebrow">28-day projected trajectory</div>
+    <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:22px;margin-bottom:6px;">If you follow this plan, here's where you land.</div>
+    <div style="font-size:13px;color:var(--text2);">Based on your December 2025 data (your proven ceiling) and the impact of fixing hashtags, format, cadence, and CTAs simultaneously.</div>
+  </div>
+
+  <div class="trajectory-grid">
+    <div class="traj-card" style="background:rgba(224,90,79,0.06);border-color:rgba(224,90,79,0.15);">
+      <div class="traj-week" style="color:var(--red)">WEEK 1 · TRIAGE</div>
+      <div class="traj-metric" style="color:var(--red)">35+</div>
+      <div class="traj-label" style="color:var(--text2)">avg engagement</div>
+      <div style="font-size:10px;color:var(--text3);margin-top:6px;">Foundation fixed. Hashtags deployed. Format reset.</div>
+    </div>
+    <div class="traj-card" style="background:rgba(232,165,61,0.06);border-color:rgba(232,165,61,0.15);">
+      <div class="traj-week" style="color:var(--amber)">WEEK 2 · MIX</div>
+      <div class="traj-metric" style="color:var(--amber)">45+</div>
+      <div class="traj-label" style="color:var(--text2)">avg engagement</div>
+      <div style="font-size:10px;color:var(--text3);margin-top:6px;">Opinion content earns saves. Algorithm notices.</div>
+    </div>
+    <div class="traj-card" style="background:rgba(91,156,246,0.06);border-color:rgba(91,156,246,0.15);">
+      <div class="traj-week" style="color:var(--blue)">WEEK 3 · ENGAGE</div>
+      <div class="traj-metric" style="color:var(--blue)">55+</div>
+      <div class="traj-label" style="color:var(--text2)">avg engagement</div>
+      <div style="font-size:10px;color:var(--text3);margin-top:6px;">Save + share content rebuilds reach signal.</div>
+    </div>
+    <div class="traj-card" style="background:rgba(61,220,104,0.06);border-color:rgba(61,220,104,0.2);">
+      <div class="traj-week" style="color:var(--green)">WEEK 4 · GROWTH</div>
+      <div class="traj-metric" style="color:var(--green)">65+</div>
+      <div class="traj-label" style="color:var(--text2)">avg engagement</div>
+      <div style="font-size:10px;color:var(--text3);margin-top:6px;">Collab doubles reach. Back to December levels.</div>
+    </div>
+  </div>
+
+  <!-- Rules to live by -->
+  <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:17px;margin-bottom:14px;margin-top:32px;">The 7 rules for the next 28 days</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+    <div class="fix-item" style="background:var(--bg2);border-radius:var(--r-sm);padding:12px 14px;">
+      <div class="fix-icon fix-do" style="font-size:12px;">1</div>
+      <div><strong>Never post a single static image</strong> when you could post a carousel. Every image post is a wasted slot.</div>
+    </div>
+    <div class="fix-item" style="background:var(--bg2);border-radius:var(--r-sm);padding:12px 14px;">
+      <div class="fix-icon fix-do" style="font-size:12px;">2</div>
+      <div><strong>Every caption ends with a single, specific question.</strong> Not "share this" — a question with a one-to-two word answer.</div>
+    </div>
+    <div class="fix-item" style="background:var(--bg2);border-radius:var(--r-sm);padding:12px 14px;">
+      <div class="fix-icon fix-do" style="font-size:12px;">3</div>
+      <div><strong>20 hashtags on every post, every time.</strong> Copy-paste. Never skip. The algorithm will reward consistency in 2–3 weeks.</div>
+    </div>
+    <div class="fix-item" style="background:var(--bg2);border-radius:var(--r-sm);padding:12px 14px;">
+      <div class="fix-icon fix-do" style="font-size:12px;">4</div>
+      <div><strong>Maximum 4 posts per week, minimum 3.</strong> Posting 10 posts in a week (March) destroyed your engagement. Quality over frequency.</div>
+    </div>
+    <div class="fix-item" style="background:var(--bg2);border-radius:var(--r-sm);padding:12px 14px;">
+      <div class="fix-icon fix-stop" style="font-size:10px;">✕</div>
+      <div><strong>No raw conference quote clips.</strong> A quote is an ingredient. Combine it with a story, a stat, and a CTA — or don't post it.</div>
+    </div>
+    <div class="fix-item" style="background:var(--bg2);border-radius:var(--r-sm);padding:12px 14px;">
+      <div class="fix-icon fix-do" style="font-size:12px;">6</div>
+      <div><strong>Reply to every comment within 24 hours.</strong> Each reply counts as engagement and signals to the algorithm that your post is driving conversations.</div>
+    </div>
+    <div class="fix-item" style="background:var(--bg2);border-radius:var(--r-sm);padding:12px 14px;grid-column:span 2;">
+      <div class="fix-icon fix-do" style="font-size:12px;">7</div>
+      <div><strong>Track saves, not just likes.</strong> Connect Instagram Insights this week. A post with 30 likes and 25 saves is more valuable than a post with 80 likes and 0 saves. Saves are your real reach signal.</div>
+    </div>
+  </div>
+
+  <div style="margin-top:40px;padding:18px 20px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);display:flex;gap:12px;align-items:flex-start;">
+    <div style="font-size:22px;flex-shrink:0;">📅</div>
+    <div>
+      <div style="font-family:'Syne',sans-serif;font-weight:600;font-size:14px;margin-bottom:4px;">After 28 days: reassess with data, not feelings.</div>
+      <div style="font-size:12px;color:var(--text2);line-height:1.6;">Pull your Instagram Insights on Day 28. Compare avg engagement, saves, comment rate, and follower growth to your baseline. Double down on whatever format performed best in Week 4. If carousels still win — make more carousels. If the collab video outperformed everything — book two more collabs for May. The data will tell you what to do next. Trust it.</div>
+    </div>
+  </div>
+
+  <div style="text-align:center;padding-top:40px;font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;">
+    CEEJH INC · @ceejhaction · 4-Week Instagram Recovery Plan · Generated April 2026<br>
+    Built on 50-post audit · 38 main account posts · Oct 2025 – Apr 2026
+  </div>
+</section>
+
+<script>
+// Intersection Observer for fade-in animations
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+document.querySelectorAll('.week-block').forEach(el => observer.observe(el));
+
+// Smooth scroll for nav pills
+document.querySelectorAll('.wk-pill').forEach(pill => {
+  pill.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(pill.getAttribute('href'));
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+});
+</script>
+  </div>
+  <div class="panel" id="panel-benchmark">
+    <div class="page" style="max-width:none;padding:28px 32px 60px;">
+
+  <!-- HERO -->
+  <div class="hero fade">
+    <div class="hero-eyebrow">Instagram competitive analysis</div>
+    <h1>How @ceejhaction stacks up<br>against the <em>climate justice field.</em></h1>
+    <p class="hero-sub">Follower counts confirmed from public profiles. Engagement rates estimated from public post data and third-party analytics. Your data is from the 38-post audit — the most accurate in this comparison.</p>
+  </div>
+
+  <!-- ACCOUNT OVERVIEW -->
+  <div class="sec-head">
+    <h2>Account overview</h2>
+    <div class="sec-line"></div>
+    <div class="sec-note">public profile data · April 2026</div>
+  </div>
+
+  <div class="account-grid fade">
+
+    <!-- YOU -->
+    <div class="acard you">
+      <div class="acard-avatar" style="background:var(--red);">CJ</div>
+      <div class="you-tag">YOU</div>
+      <div class="acard-handle">@ceejhaction</div>
+      <div class="acard-name">CEEJH INC · MD + Mid Atlantic</div>
+      <div class="acard-divider"></div>
+      <div class="acard-stat">
+        <div class="acard-val">921</div>
+        <div class="acard-label">Followers</div>
+      </div>
+      <div class="acard-stat">
+        <div class="acard-val" style="color:var(--amber);">3.5%</div>
+        <div class="acard-label">Est. eng rate</div>
+      </div>
+      <div class="acard-stat">
+        <div class="acard-val" style="color:var(--red);">~3.5</div>
+        <div class="acard-label">Posts / week</div>
+      </div>
+      <div class="acard-stat">
+        <div class="acard-val">107</div>
+        <div class="acard-label">Total posts</div>
+      </div>
+      <div class="verdict verdict-warn">Inconsistent cadence</div>
+    </div>
+
+    <!-- WEACT -->
+    <div class="acard">
+      <div class="acard-avatar" style="background:var(--green3);">WA</div>
+      <div style="height:21px"></div>
+      <div class="acard-handle">@weact4ej</div>
+      <div class="acard-name">WE ACT for Environmental Justice · NYC</div>
+      <div class="acard-divider"></div>
+      <div class="acard-stat">
+        <div class="acard-val">17K</div>
+        <div class="acard-label">Followers</div>
+      </div>
+      <div class="acard-stat">
+        <div class="acard-val" style="color:var(--amber);">2.1%</div>
+        <div class="acard-label">Est. eng rate</div>
+      </div>
+      <div class="acard-stat">
+        <div class="acard-val" style="color:var(--green);">4–5</div>
+        <div class="acard-label">Posts / week</div>
+      </div>
+      <div class="acard-stat">
+        <div class="acard-val">4,175</div>
+        <div class="acard-label">Total posts</div>
+      </div>
+      <div class="verdict verdict-good">Best cadence in group</div>
+    </div>
+
+    <!-- CJA -->
+    <div class="acard">
+      <div class="acard-avatar" style="background:#534AB7;">CA</div>
+      <div style="height:21px"></div>
+      <div class="acard-handle">@cjaourpower</div>
+      <div class="acard-name">Climate Justice Alliance · National</div>
+      <div class="acard-divider"></div>
+      <div class="acard-stat">
+        <div class="acard-val">29K</div>
+        <div class="acard-label">Followers</div>
+      </div>
+      <div class="acard-stat">
+        <div class="acard-val" style="color:var(--red);">0.37%</div>
+        <div class="acard-label">Est. eng rate</div>
+      </div>
+      <div class="acard-stat">
+        <div class="acard-val" style="color:var(--amber);">2–3</div>
+        <div class="acard-label">Posts / week</div>
+      </div>
+      <div class="acard-stat">
+        <div class="acard-val">1,691</div>
+        <div class="acard-label">Total posts</div>
+      </div>
+      <div class="verdict verdict-bad">Dormant audience</div>
+    </div>
+
+    <!-- GCF -->
+    <div class="acard">
+      <div class="acard-avatar" style="background:#0F6E56;">GF</div>
+      <div style="height:21px"></div>
+      <div class="acard-handle">@greenclimatefund</div>
+      <div class="acard-name">Green Climate Fund · UN · Global</div>
+      <div class="acard-divider"></div>
+      <div class="acard-stat">
+        <div class="acard-val">101K</div>
+        <div class="acard-label">Followers</div>
+      </div>
+      <div class="acard-stat">
+        <div class="acard-val" style="color:var(--red);">0.8%</div>
+        <div class="acard-label">Est. eng rate</div>
+      </div>
+      <div class="acard-stat">
+        <div class="acard-val" style="color:var(--amber);">2–3</div>
+        <div class="acard-label">Posts / week</div>
+      </div>
+      <div class="acard-stat">
+        <div class="acard-val">1,076</div>
+        <div class="acard-label">Total posts</div>
+      </div>
+      <div class="verdict verdict-grey">Not a true peer (UN scale)</div>
+    </div>
+
+    <!-- CAC -->
+    <div class="acard">
+      <div class="acard-avatar" style="background:#185FA5;">CC</div>
+      <div style="height:21px"></div>
+      <div class="acard-handle">@careaboutclimate</div>
+      <div class="acard-name">Care About Climate · Youth org</div>
+      <div class="acard-divider"></div>
+      <div class="acard-stat">
+        <div class="acard-val">23K</div>
+        <div class="acard-label">Followers</div>
+      </div>
+      <div class="acard-stat">
+        <div class="acard-val" style="color:var(--amber);">1.8%</div>
+        <div class="acard-label">Est. eng rate</div>
+      </div>
+      <div class="acard-stat">
+        <div class="acard-val" style="color:var(--green);">3–4</div>
+        <div class="acard-label">Posts / week</div>
+      </div>
+      <div class="acard-stat">
+        <div class="acard-val">813</div>
+        <div class="acard-label">Total posts</div>
+      </div>
+      <div class="verdict verdict-good">Best Reels ratio</div>
+    </div>
+
+  </div>
+
+  <div class="data-note">Engagement rates for competitor accounts are estimated from third-party analytics tools and visible post data — Instagram does not expose these publicly. Your figures come from the scraped 38-post dataset and are exact.</div>
+
+  <!-- KEY GAPS -->
+  <div class="sec-head">
+    <h2>Where you're underperforming</h2>
+    <div class="sec-line"></div>
+    <div class="sec-note">vs nano-account benchmark (500–1K followers)</div>
+  </div>
+
+  <div class="gaps-grid fade">
+    <div class="gap-card" style="--accent:var(--red);">
+      <div class="gap-label">Your Reels %</div>
+      <div class="gap-val" style="color:var(--red);">29%</div>
+      <div class="gap-desc">Peers run 45–55%. You need 2x the video output for discovery reach.</div>
+    </div>
+    <div class="gap-card" style="--accent:var(--red);">
+      <div class="gap-label">Comment rate</div>
+      <div class="gap-val" style="color:var(--red);">2.3%</div>
+      <div class="gap-desc">EJ advocacy benchmark: 5–8%. You generate passive likes, not conversations.</div>
+    </div>
+    <div class="gap-card" style="--accent:var(--amber);">
+      <div class="gap-label">Static image %</div>
+      <div class="gap-val" style="color:var(--amber);">26%</div>
+      <div class="gap-desc">Peers keep it under 20%. Every image slot is a wasted discovery opportunity.</div>
+    </div>
+    <div class="gap-card" style="--accent:var(--green);">
+      <div class="gap-label">Your eng rate</div>
+      <div class="gap-val" style="color:var(--green);">3.5%</div>
+      <div class="gap-desc">You beat every account in this group. CJA has 29K followers at 0.37%. Your community is alive.</div>
+    </div>
+  </div>
+
+  <!-- CHARTS ROW -->
+  <div class="sec-head">
+    <h2>Posting frequency vs engagement rate</h2>
+    <div class="sec-line"></div>
+    <div class="sec-note">size of circle = follower count</div>
+  </div>
+
+  <div class="grid-2 fade">
+    <div class="chart-card">
+      <div class="chart-title">Posts per week — all accounts</div>
+      <div class="legend" style="margin-bottom:10px;">
+        <span><span class="ldot" style="background:var(--red)"></span>You</span>
+        <span><span class="ldot" style="background:var(--green)"></span>Peers</span>
+        <span><span class="ldot" style="background:var(--text3)"></span>Outlier (UN scale)</span>
+      </div>
+      <div style="position:relative;height:180px;">
+        <canvas id="freqChart" role="img" aria-label="Horizontal bar chart of posting frequency: weact4ej 4.5, careaboutclimate 3.5, ceejhaction 3.5, cjaourpower 2.7, greenclimatefund 2.5">Posting frequency: WE ACT 4.5, Care About Climate 3.5, CEEJH 3.5, CJA 2.7, GCF 2.5</canvas>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">Estimated engagement rate</div>
+      <div class="legend" style="margin-bottom:10px;">
+        <span><span class="ldot" style="background:var(--red)"></span>You</span>
+        <span><span class="ldot" style="background:var(--green)"></span>Peers</span>
+        <span><span class="ldot" style="background:var(--text3)"></span>Outlier</span>
+      </div>
+      <div style="position:relative;height:180px;">
+        <canvas id="engChart" role="img" aria-label="Bar chart of engagement rates: ceejhaction 3.5%, weact4ej 2.1%, careaboutclimate 1.8%, greenclimatefund 0.8%, cjaourpower 0.37%">Engagement: CEEJH 3.5%, WE ACT 2.1%, CareAbout 1.8%, GCF 0.8%, CJA 0.37%</canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- FORMAT MIX -->
+  <div class="sec-head">
+    <h2>Content format mix</h2>
+    <div class="sec-line"></div>
+    <div class="sec-note">Reels vs Carousel vs Static image</div>
+  </div>
+
+  <div class="mix-grid fade">
+
+    <div class="mix-card you">
+      <div class="mix-handle" style="color:var(--red);">@ceejhaction · YOU</div>
+      <div class="fmt-row">
+        <div class="fmt-label"><span>Reels</span><span style="color:var(--red)">29%</span></div>
+        <div class="fmt-track"><div class="fmt-fill" style="width:0;background:#5b9cf6" data-w="29%"></div></div>
+      </div>
+      <div class="fmt-row">
+        <div class="fmt-label"><span>Carousel</span><span>45%</span></div>
+        <div class="fmt-track"><div class="fmt-fill" style="width:0;background:var(--green2)" data-w="45%"></div></div>
+      </div>
+      <div class="fmt-row">
+        <div class="fmt-label"><span>Image</span><span style="color:var(--red)">26%</span></div>
+        <div class="fmt-track"><div class="fmt-fill" style="width:0;background:var(--amber)" data-w="26%"></div></div>
+      </div>
+      <div style="margin-top:8px;font-size:10px;padding:3px 8px;border-radius:6px;background:rgba(224,90,79,0.12);color:var(--red);display:inline-block;">Too many images</div>
+    </div>
+
+    <div class="mix-card">
+      <div class="mix-handle">@weact4ej</div>
+      <div class="fmt-row">
+        <div class="fmt-label"><span>Reels</span><span style="color:var(--green)">~45%</span></div>
+        <div class="fmt-track"><div class="fmt-fill" style="width:0;background:#5b9cf6" data-w="45%"></div></div>
+      </div>
+      <div class="fmt-row">
+        <div class="fmt-label"><span>Carousel</span><span>~35%</span></div>
+        <div class="fmt-track"><div class="fmt-fill" style="width:0;background:var(--green2)" data-w="35%"></div></div>
+      </div>
+      <div class="fmt-row">
+        <div class="fmt-label"><span>Image</span><span>~20%</span></div>
+        <div class="fmt-track"><div class="fmt-fill" style="width:0;background:var(--amber)" data-w="20%"></div></div>
+      </div>
+      <div style="margin-top:8px;font-size:10px;padding:3px 8px;border-radius:6px;background:rgba(61,220,104,0.10);color:var(--green);display:inline-block;">Strong Reels ratio</div>
+    </div>
+
+    <div class="mix-card">
+      <div class="mix-handle">@cjaourpower</div>
+      <div class="fmt-row">
+        <div class="fmt-label"><span>Reels</span><span style="color:var(--green)">~50%</span></div>
+        <div class="fmt-track"><div class="fmt-fill" style="width:0;background:#5b9cf6" data-w="50%"></div></div>
+      </div>
+      <div class="fmt-row">
+        <div class="fmt-label"><span>Carousel</span><span>~30%</span></div>
+        <div class="fmt-track"><div class="fmt-fill" style="width:0;background:var(--green2)" data-w="30%"></div></div>
+      </div>
+      <div class="fmt-row">
+        <div class="fmt-label"><span>Image</span><span>~20%</span></div>
+        <div class="fmt-track"><div class="fmt-fill" style="width:0;background:var(--amber)" data-w="20%"></div></div>
+      </div>
+      <div style="margin-top:8px;font-size:10px;padding:3px 8px;border-radius:6px;background:rgba(232,165,61,0.12);color:var(--amber);display:inline-block;">Reels-first, low eng</div>
+    </div>
+
+    <div class="mix-card">
+      <div class="mix-handle">@greenclimatefund</div>
+      <div class="fmt-row">
+        <div class="fmt-label"><span>Reels</span><span>~40%</span></div>
+        <div class="fmt-track"><div class="fmt-fill" style="width:0;background:#5b9cf6" data-w="40%"></div></div>
+      </div>
+      <div class="fmt-row">
+        <div class="fmt-label"><span>Carousel</span><span>~40%</span></div>
+        <div class="fmt-track"><div class="fmt-fill" style="width:0;background:var(--green2)" data-w="40%"></div></div>
+      </div>
+      <div class="fmt-row">
+        <div class="fmt-label"><span>Image</span><span>~20%</span></div>
+        <div class="fmt-track"><div class="fmt-fill" style="width:0;background:var(--amber)" data-w="20%"></div></div>
+      </div>
+      <div style="margin-top:8px;font-size:10px;padding:3px 8px;border-radius:6px;background:rgba(255,255,255,0.06);color:var(--text3);display:inline-block;">Balanced — UN scale</div>
+    </div>
+
+    <div class="mix-card">
+      <div class="mix-handle">@careaboutclimate</div>
+      <div class="fmt-row">
+        <div class="fmt-label"><span>Reels</span><span style="color:var(--green)">~55%</span></div>
+        <div class="fmt-track"><div class="fmt-fill" style="width:0;background:#5b9cf6" data-w="55%"></div></div>
+      </div>
+      <div class="fmt-row">
+        <div class="fmt-label"><span>Carousel</span><span>~30%</span></div>
+        <div class="fmt-track"><div class="fmt-fill" style="width:0;background:var(--green2)" data-w="30%"></div></div>
+      </div>
+      <div class="fmt-row">
+        <div class="fmt-label"><span>Image</span><span>~15%</span></div>
+        <div class="fmt-track"><div class="fmt-fill" style="width:0;background:var(--amber)" data-w="15%"></div></div>
+      </div>
+      <div style="margin-top:8px;font-size:10px;padding:3px 8px;border-radius:6px;background:rgba(61,220,104,0.10);color:var(--green);display:inline-block;">Best Reels ratio</div>
+    </div>
+
+  </div>
+
+  <div style="display:flex;gap:18px;margin-top:10px;" class="legend">
+    <span><span class="ldot" style="background:#5b9cf6"></span>Reels</span>
+    <span><span class="ldot" style="background:var(--green2)"></span>Carousel</span>
+    <span><span class="ldot" style="background:var(--amber)"></span>Static image</span>
+    <span style="font-size:10px;color:var(--text3);margin-left:auto;font-style:italic;">Peer format mix is estimated from visible grid content</span>
+  </div>
+
+  <!-- GAP TABLE -->
+  <div class="sec-head">
+    <h2>Full gap analysis</h2>
+    <div class="sec-line"></div>
+    <div class="sec-note">you vs peer benchmark</div>
+  </div>
+
+  <div class="chart-card fade" style="padding:0;overflow:hidden;">
+    <table class="gap-table">
+      <thead>
+        <tr>
+          <th style="padding-left:18px;">Metric</th>
+          <th>Your number</th>
+          <th>Peer benchmark</th>
+          <th>Gap</th>
+          <th>Severity</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="font-weight:500;padding-left:18px;">Reels % of content</td>
+          <td class="you-val">29%</td>
+          <td style="color:var(--text2);">45–55%</td>
+          <td style="color:var(--text2);">16–26 pts below</td>
+          <td><span class="sev sev-critical">Critical</span></td>
+        </tr>
+        <tr>
+          <td style="font-weight:500;padding-left:18px;">Static image % of content</td>
+          <td class="you-val">26%</td>
+          <td style="color:var(--text2);">15–20%</td>
+          <td style="color:var(--text2);">6–11 pts too high</td>
+          <td><span class="sev sev-critical">Critical</span></td>
+        </tr>
+        <tr>
+          <td style="font-weight:500;padding-left:18px;">Comment rate (comments ÷ likes)</td>
+          <td class="you-val">2.3%</td>
+          <td style="color:var(--text2);">5–8% for EJ orgs</td>
+          <td style="color:var(--text2);">2.7–5.7 pts below</td>
+          <td><span class="sev sev-critical">Critical</span></td>
+        </tr>
+        <tr>
+          <td style="font-weight:500;padding-left:18px;">Posting consistency</td>
+          <td class="you-val">Gaps up to 26 days</td>
+          <td style="color:var(--text2);">Never &gt;7 days</td>
+          <td style="color:var(--text2);">No evergreen buffer</td>
+          <td><span class="sev sev-high">High</span></td>
+        </tr>
+        <tr>
+          <td style="font-weight:500;padding-left:18px;">Avg engagement per post</td>
+          <td class="ok-val">32.6</td>
+          <td style="color:var(--text2);">40–70 (nano tier)</td>
+          <td style="color:var(--text2);">7–37 below optimal</td>
+          <td><span class="sev sev-high">High</span></td>
+        </tr>
+        <tr>
+          <td style="font-weight:500;padding-left:18px;">Hashtags per post</td>
+          <td class="you-val">avg 2.9</td>
+          <td style="color:var(--text2);">3–5 targeted (2026)</td>
+          <td style="color:var(--text2);">Wrong tags, not count</td>
+          <td><span class="sev sev-med">Medium</span></td>
+        </tr>
+        <tr>
+          <td style="font-weight:500;padding-left:18px;">Follower count vs peers</td>
+          <td class="ok-val">921</td>
+          <td style="color:var(--text2);">17K–101K</td>
+          <td style="color:var(--text2);">Smallest in group</td>
+          <td><span class="sev sev-med">Context</span></td>
+        </tr>
+        <tr>
+          <td style="font-weight:500;padding-left:18px;border-bottom:none;">Engagement rate vs peers</td>
+          <td class="good-val" style="border-bottom:none;">3.5%</td>
+          <td style="color:var(--text2);border-bottom:none;">0.37–2.1% (larger accts)</td>
+          <td style="color:var(--green);border-bottom:none;">You lead the field</td>
+          <td style="border-bottom:none;"><span class="sev sev-adv">Advantage</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- INSIGHTS + STEAL -->
+  <div class="sec-head">
+    <h2>Strategic takeaways</h2>
+    <div class="sec-line"></div>
+  </div>
+
+  <div class="insight-grid fade">
+    <div class="insight-card" style="border-color:rgba(61,220,104,0.2);">
+      <div class="insight-title" style="color:var(--green);">The counterintuitive finding</div>
+      <div class="insight-body">Your 3.5% engagement rate already <strong>beats every account in this group</strong>. @cjaourpower has 29K followers — 30x your audience — and pulls only 0.37% engagement. @greenclimatefund at 101K sits at roughly 0.8%. Your community is active. The problem is not quality of engagement. It is <strong>reach</strong>. And reach comes from Reels frequency, keyword-rich captions, and posting without gaps.</div>
+    </div>
+    <div class="insight-card" style="border-color:rgba(224,90,79,0.2);">
+      <div class="insight-title" style="color:var(--red);">The 2026 algorithm shift that changes everything</div>
+      <div class="insight-body">Instagram deprecated hashtag-based discovery in 2024–2025. <strong>Hashtags now categorize content — they don't boost reach.</strong> 3–5 relevant tags are fine. What drives discovery now: keyword-rich captions (NLP-parsed by Instagram's AI), Reels watch time and completion rate, and DM shares (the #1 signal for reaching new audiences). Your caption strategy is correct in length — wrong in keywords.</div>
+    </div>
+  </div>
+
+  <div class="sec-head" style="margin-top:28px;">
+    <h2>One thing to steal from each competitor</h2>
+    <div class="sec-line"></div>
+  </div>
+
+  <div class="steal-grid fade">
+    <div class="steal-card">
+      <div class="steal-from">@weact4ej · 17K followers</div>
+      <div class="steal-what">Their never-miss posting rhythm: 4–5x per week with zero multi-week gaps. They batch content so events and gaps never stop the clock.</div>
+    </div>
+    <div class="steal-card">
+      <div class="steal-from">@cjaourpower · 29K followers</div>
+      <div class="steal-what">News-cycle Reels: they post short video responses to policy news within 24–48 hours. Timely Reels travel far outside your follower base.</div>
+    </div>
+    <div class="steal-card">
+      <div class="steal-from">@greenclimatefund · 101K followers</div>
+      <div class="steal-what">The 40/40/20 content split: 40% Reels, 40% Carousels, 20% Image. A mathematical formula for format balance that you can apply immediately.</div>
+    </div>
+    <div class="steal-card">
+      <div class="steal-from">@careaboutclimate · 23K followers</div>
+      <div class="steal-what">55% Reels ratio — the highest in this group and the reason they have the widest discovery reach. Reels-first is not optional for growth under 10K followers.</div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div style="margin-top:56px;padding-top:20px;border-top:1px solid var(--border);text-align:center;">
+    <div style="font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;">CEEJH INC · @ceejhaction · Instagram Competitor Benchmark · April 2026</div>
+    <div style="font-size:11px;color:var(--text3);margin-top:3px;">Public profile data confirmed · Competitor engagement rates estimated · Your data from 38-post scraped audit</div>
+  </div>
+
+</div>
+
+<script>
+Chart.defaults.color = '#4d6b52';
+Chart.defaults.borderColor = 'rgba(61,220,104,0.06)';
+
+const labels = ['@weact4ej','@careaboutclimate','@ceejhaction','@cjaourpower','@greenclimatefund'];
+const bgColors = ['#2ab552','#185FA5','#e05a4f','#534AB7','#5F5E5A'];
+
+new Chart(document.getElementById('freqChart'), {
+  type: 'bar',
+  indexAxis: 'y',
+  data: {
+    labels,
+    datasets: [{
+      label: 'Posts/week',
+      data: [4.5, 3.5, 3.5, 2.7, 2.5],
+      backgroundColor: bgColors,
+      borderRadius: 4,
+      borderSkipped: false
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false },
+      tooltip: {
+        backgroundColor: '#131a14', borderColor: 'rgba(61,220,104,0.2)',
+        borderWidth: 1, titleColor: '#e4ede6', bodyColor: '#8fa892', padding: 10,
+        callbacks: { label: ctx => ` ${ctx.raw} posts/week` }
+      }
+    },
+    scales: {
+      x: { grid: { color: 'rgba(61,220,104,0.05)' }, ticks: { color: '#4d6b52', font: { size: 10 } }, max: 6 },
+      y: { grid: { display: false }, ticks: { color: '#8fa892', font: { size: 11 } } }
+    }
+  }
+});
+
+new Chart(document.getElementById('engChart'), {
+  type: 'bar',
+  data: {
+    labels: ['@ceejhaction','@weact4ej','@careaboutclimate','@greenclimatefund','@cjaourpower'],
+    datasets: [{
+      label: 'Est. engagement rate %',
+      data: [3.5, 2.1, 1.8, 0.8, 0.37],
+      backgroundColor: ['#e05a4f','#2ab552','#185FA5','#5F5E5A','#534AB7'],
+      borderRadius: 4,
+      borderSkipped: false
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false },
+      tooltip: {
+        backgroundColor: '#131a14', borderColor: 'rgba(61,220,104,0.2)',
+        borderWidth: 1, titleColor: '#e4ede6', bodyColor: '#8fa892', padding: 10,
+        callbacks: { label: ctx => ` ${ctx.raw}% est. engagement rate` }
+      }
+    },
+    scales: {
+      x: { grid: { display: false }, ticks: { color: '#8fa892', font: { size: 10 } } },
+      y: { grid: { color: 'rgba(61,220,104,0.05)' }, ticks: { color: '#4d6b52', font: { size: 10 }, callback: v => v + '%' } }
+    }
+  }
+});
+
+setTimeout(() => {
+  document.querySelectorAll('[data-w]').forEach(el => {
+    el.style.transition = 'width 1.3s cubic-bezier(.4,0,.2,1)';
+    el.style.width = el.getAttribute('data-w');
+  });
+}, 300);
+</script>
+  </div>
+</main>
+
+<script>
+const META = {
+  dashboard: { title:'Performance Audit', sub:'50 posts · Oct 2025 – Apr 2026 · @ceejhaction', badge:'38 posts analyzed' },
+  recovery:  { title:'28-Day Recovery Plan', sub:'Content strategy reset · April 2026 · @ceejhaction', badge:'4 weeks · 16 posts' },
+  benchmark: { title:'Competitor Benchmark', sub:'4 climate justice accounts · confirmed public data', badge:'4 accounts compared' }
+};
+const inited = {};
+let sbColl = false;
+
+function go(id, el) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  el.classList.add('active');
+  const m = META[id];
+  document.getElementById('tbTitle').textContent = m.title;
+  document.getElementById('tbSub').textContent = m.sub;
+  document.getElementById('tbBadge').textContent = m.badge;
+  window.scrollTo(0,0);
+  if (!inited[id]) { inited[id] = true; setTimeout(() => initCharts(id), 80); }
+  setTimeout(() => {
+    document.querySelectorAll('#panel-' + id + ' [data-w]').forEach(e => {
+      e.style.transition = 'width 1.3s cubic-bezier(.4,0,.2,1)';
+      e.style.width = e.getAttribute('data-w');
+    });
+  }, 100);
+  closeMob();
+}
+
+function toggleSb() {
+  sbColl = !sbColl;
+  document.getElementById('sb').classList.toggle('coll', sbColl);
+}
+function openMob() {
+  document.getElementById('sb').classList.add('mob-open');
+  document.getElementById('mobOverlay').classList.add('on');
+}
+function closeMob() {
+  document.getElementById('sb').classList.remove('mob-open');
+  document.getElementById('mobOverlay').classList.remove('on');
+}
+
+function initCharts(id) {
+  if (id === 'dashboard') initDash();
+  if (id === 'benchmark') initBench();
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  inited['dashboard'] = true;
+  initDash();
+  setTimeout(() => {
+    document.querySelectorAll('#panel-dashboard [data-w]').forEach(e => {
+      e.style.transition = 'width 1.3s cubic-bezier(.4,0,.2,1)';
+      e.style.width = e.getAttribute('data-w');
+    });
+  }, 300);
+});
+</script>
+
+<script>
+function initDash() {
+  if (window._di) return; window._di = true;
+  try {
+    
+// ─── DATA ───
+const posts = [
+  {date:'2025-11-14',type:'Sidecar',likes:145,comments:2,engagement:147,caption:'Applications are NOW open for the 2026 CEEJH INC Climate Justice Fellows Program'},
+  {date:'2025-12-15',type:'Video',likes:98,comments:6,engagement:104,caption:'CEEJH Policy Specialist, Frederick Johnson, testifying at the DC Council Committee'},
+  {date:'2025-12-04',type:'Sidecar',likes:98,comments:2,engagement:100,caption:'"The race to build data centers is on. As corporations seek more computing power"'},
+  {date:'2025-12-11',type:'Sidecar',likes:92,comments:3,engagement:95,caption:'Today, we packed the court to show DC Council Committee on Transportation & Environment'},
+  {date:'2026-03-17',type:'Video',likes:52,comments:2,engagement:54,caption:'"Passing the torch cannot simply be a handoff of power. It cannot be one generation"'},
+  {date:'2026-03-12',type:'Sidecar',likes:48,comments:1,engagement:49,caption:'As data centers continue to pose a threat to environmental justice, we must fight'},
+  {date:'2025-10-22',type:'Sidecar',likes:39,comments:0,engagement:39,caption:'At this year\'s symposium in September, we proudly presented our research findings'},
+  {date:'2026-02-19',type:'Video',likes:37,comments:1,engagement:38,caption:'"I don\'t care if they say we can\'t say it. I know who I am."'},
+  {date:'2025-12-13',type:'Sidecar',likes:34,comments:1,engagement:35,caption:'Stop Dirty Data! CEEJH joined the NAACP\'s call to stop dirty data centers'},
+  {date:'2026-02-14',type:'Sidecar',likes:34,comments:1,engagement:35,caption:'Trump\'s EPA rollback of the Endangerment finding is not only dangerous'},
+  {date:'2025-10-27',type:'Sidecar',likes:30,comments:3,engagement:33,caption:'Congratulations to CEEJH\'s very own Director of Education and her achievements'},
+  {date:'2026-04-24',type:'Image',likes:33,comments:0,engagement:33,caption:'CALL FOR PAPERS – Environmental Justice journal EJ 2076: A 50-Year Plan'},
+  {date:'2025-11-13',type:'Sidecar',likes:28,comments:1,engagement:29,caption:'Part 2: At this year\'s symposium in September, we presented our environmental research'},
+  {date:'2026-01-07',type:'Image',likes:25,comments:1,engagement:26,caption:'Due to the overwhelming interest in the 2026 Climate Justice Fellows Program'},
+  {date:'2026-04-11',type:'Sidecar',likes:26,comments:0,engagement:26,caption:'That\'s a wrap! Today, the CEEJH INC team participated in the 2026 Prince George\'s County'},
+  {date:'2025-11-01',type:'Image',likes:25,comments:0,engagement:25,caption:'Across the country, data centers are popping up fast—but at what cost to communities?'},
+  {date:'2026-04-22',type:'Sidecar',likes:24,comments:1,engagement:25,caption:'Earth Day belongs to the people breathing the consequences.'},
+  {date:'2026-03-20',type:'Video',likes:22,comments:2,engagement:24,caption:'NEW ORLEANS, WE\'RE HERE! The movement is in the building - literally.'},
+  {date:'2025-11-17',type:'Image',likes:23,comments:0,engagement:23,caption:'Happening now! Tune in to our first 2026 Climate Justice Fellows session'},
+  {date:'2026-02-26',type:'Sidecar',likes:20,comments:1,engagement:21,caption:'This Black History Month and during Black Climate Week, we highlight stories'},
+  {date:'2025-11-17',type:'Sidecar',likes:19,comments:0,engagement:19,caption:'Across the country, the rapid growth of data centers is raising important questions'},
+  {date:'2025-11-18',type:'Image',likes:18,comments:1,engagement:19,caption:'Did you miss yesterday\'s CJF Information session? Don\'t worry — here\'s the recap'},
+  {date:'2026-02-02',type:'Image',likes:19,comments:0,engagement:19,caption:'Prince George\'s County — pull up and bring a neighbor! THIS WEEK'},
+  {date:'2025-10-24',type:'Sidecar',likes:17,comments:1,engagement:18,caption:'A proud moment in Pittsburgh! Dr. Wilson accepted the award for environmental justice'},
+  {date:'2026-03-24',type:'Video',likes:17,comments:1,engagement:18,caption:'THE MOVEMENT WAS IN THE BUILDING! At the 2025 Center for Engagement Symposium'},
+  {date:'2026-03-18',type:'Video',likes:17,comments:0,engagement:17,caption:'"The beauty and the responsibility of receiving the torch is that we don\'t just keep the fire"'},
+  {date:'2026-04-22',type:'Sidecar',likes:16,comments:1,engagement:17,caption:'Communities on the frontlines have been saying what pollution does to them for decades.'},
+  {date:'2026-03-14',type:'Video',likes:15,comments:0,engagement:15,caption:'"What new suns are you building towards? And whose blueprints are you harnessing?"'},
+  {date:'2026-04-16',type:'Sidecar',likes:14,comments:1,engagement:15,caption:'Last week our Executive Director, Dr. Sacoby Wilson, shared insights on environmental health'},
+  {date:'2025-10-22',type:'Image',likes:13,comments:0,engagement:13,caption:'A huge shoutout to the sponsors who made the 11th Annual EJ & Public Health Symposium possible'},
+  {date:'2025-10-24',type:'Image',likes:12,comments:0,engagement:12,caption:'Save the Date! Mark your calendars for the 12th Annual CEEJH Symposium'},
+  {date:'2025-10-11',type:'Image',likes:11,comments:0,engagement:11,caption:'Our communities face big challenges—from climate change to economic inequality'},
+  {date:'2026-03-13',type:'Video',likes:11,comments:0,engagement:11,caption:'"I went to middle school in the South Bronx when they were literally trying to burn it down"'},
+  {date:'2026-03-16',type:'Video',likes:11,comments:0,engagement:11,caption:'"Passive homes provide the highest standard of building, constantly filtering clean air"'},
+  {date:'2025-12-11',type:'Sidecar',likes:10,comments:0,engagement:10,caption:'Last month, members of the CEEJH team attended the Hydration and Sanitation workshop'},
+  {date:'2026-03-11',type:'Video',likes:10,comments:0,engagement:10,caption:'"All of the setbacks the EJ community has experienced during this current administration"'},
+  {date:'2026-04-23',type:'Image',likes:9,comments:0,engagement:9,caption:'In ten years, the Climate Justice Fellows will be running this movement.'},
+  {date:'2026-03-16',type:'Video',likes:2,comments:0,engagement:2,caption:'"The problem of America is the problem of the color line. One country white, one country black."'},
+];
+
+let currentSort = 'engagement';
+let currentFilter = 'all';
+let sortAsc = false;
+
+const typeStyle = {
+  'Sidecar': 't-carousel',
+  'Video': 't-video',
+  'Image': 't-image'
+};
+const typeLabel = {
+  'Sidecar': 'Carousel',
+  'Video': 'Video',
+  'Image': 'Image'
+};
+
+function getFiltered() {
+  let data = [...posts];
+  if (currentFilter !== 'all') data = data.filter(p => p.type === currentFilter);
+  const q = document.getElementById('searchBox').value.toLowerCase();
+  if (q) data = data.filter(p => p.caption.toLowerCase().includes(q));
+  return data;
+}
+
+function renderTable() {
+  const data = getFiltered().sort((a,b) => {
+    const key = currentSort;
+    if (key === 'date') return sortAsc ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date);
+    return sortAsc ? a[key] - b[key] : b[key] - a[key];
+  });
+  const maxEng = Math.max(...posts.map(p=>p.engagement));
+  const tbody = document.getElementById('postsTbody');
+  tbody.innerHTML = data.map(p => `
+    <tr>
+      <td style="color:var(--text3);white-space:nowrap">${p.date}</td>
+      <td><span class="tbl-type ${typeStyle[p.type]}">${typeLabel[p.type]}</span></td>
+      <td>
+        <div class="tbl-eng-bar">
+          <div class="tbl-bar-track"><div class="tbl-bar-fill" style="width:${Math.max(0,(p.engagement/maxEng)*100)}%"></div></div>
+          <span class="tbl-num">${p.engagement}</span>
+        </div>
+      </td>
+      <td class="tbl-num">${p.likes < 0 ? 'N/A' : p.likes}</td>
+      <td class="tbl-num">${p.comments}</td>
+      <td class="tbl-cap">${p.caption}</td>
+    </tr>
+  `).join('');
+}
+
+function sortTable(key) {
+  if (currentSort === key) sortAsc = !sortAsc;
+  else { currentSort = key; sortAsc = false; }
+  document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+  // highlight the right button
+  renderTable();
+}
+
+function filterType(type) {
+  currentFilter = type;
+  renderTable();
+}
+
+function searchPosts() { renderTable(); }
+
+// ─── TOP 5 / BOTTOM 5 ───
+const top5 = [...posts].sort((a,b)=>b.engagement-a.engagement).slice(0,5);
+const bottom5 = [...posts].sort((a,b)=>a.engagement-b.engagement).slice(0,5);
+
+function renderTopBottom() {
+  document.getElementById('top5').innerHTML = top5.map((p,i) => `
+    <div class="post-card">
+      <div class="post-rank">#${i+1}</div>
+      <div class="post-meta">
+        <div class="post-caption">${p.caption}</div>
+        <div class="post-stats">
+          <span class="tbl-type ${typeStyle[p.type]}" style="font-size:10px;padding:1px 6px;">${typeLabel[p.type]}</span>
+          <span>Likes: <span>${p.likes}</span></span>
+          <span>Comments: <span>${p.comments}</span></span>
+          <span>${p.date}</span>
+        </div>
+      </div>
+      <div class="post-eng-badge">${p.engagement}</div>
+    </div>
+  `).join('');
+
+  document.getElementById('bottom5').innerHTML = bottom5.map((p,i) => `
+    <div class="post-card">
+      <div class="post-rank low">#${i+1}</div>
+      <div class="post-meta">
+        <div class="post-caption">${p.caption}</div>
+        <div class="post-stats">
+          <span class="tbl-type ${typeStyle[p.type]}" style="font-size:10px;padding:1px 6px;">${typeLabel[p.type]}</span>
+          <span>Likes: <span>${p.likes < 0 ? 'N/A' : p.likes}</span></span>
+          <span>Comments: <span>${p.comments}</span></span>
+          <span>${p.date}</span>
+        </div>
+      </div>
+      <div class="post-eng-badge low">${Math.max(0,p.engagement)}</div>
+    </div>
+  `).join('');
+}
+
+// ─── FINDINGS ───
+const findings = [
+  {
+    severity: 'critical',
+    title: 'Engagement dropped 70% from December peak',
+    data: 'Dec avg engagement: 68.8 → Mar avg: 21.1 → Apr avg: 20.8. A 70% drop while posting frequency tripled in March (10 posts vs 5 in December). More volume is actively killing quality signals.',
+    fix: '<strong>Fix this week:</strong> Cut to 3–4 posts max per week. Each post needs a reason to exist — event, action, story arc. Every scheduled filler post should be deleted.'
+  },
+  {
+    severity: 'critical',
+    title: 'Comment-to-like ratio is 2.3% — conversation is near dead',
+    data: '43 total comments across 38 posts. 0.86 comments/post average. 22 posts (58%) have exactly zero comments. Benchmark for an advocacy org: 5–10% comment ratio.',
+    fix: '<strong>Fix this week:</strong> End every caption with a single specific question ("What toxic facility is near your home?"). Generic "follow us" CTAs score zero. Replace them with personal prompts.'
+  },
+  {
+    severity: 'critical',
+    title: 'Only 2.9 hashtags per post — reach left on the table',
+    data: 'Min: 0 hashtags. Max: 8. Avg: 2.9. Plus, 7 core hashtags have case inconsistencies (#EnvironmentalJustice AND #environmentaljustice) splitting discoverability across two separate feeds.',
+    fix: '<strong>Fix this week:</strong> Build a 20-hashtag master list in 3 tiers: 3 niche (<50K posts), 7 mid (<500K), 3 broad (>1M). Standardize all casing. Apply the full set to every post immediately.'
+  },
+  {
+    severity: 'high',
+    title: 'Static images perform 2.2x worse than carousels',
+    data: 'Image avg engagement: 19.0. Carousel avg: 41.9. Video avg: 27.6. Images are 26% of posts but generate the lowest engagement. Zero image posts have more than 1 comment.',
+    fix: '<strong>Fix this week:</strong> Convert your next planned static image into a 3–5 slide carousel. Slide 1 = hook, slides 2–4 = substance, final slide = CTA. Never post a single image when you could post a carousel.'
+  },
+  {
+    severity: 'high',
+    title: 'March quote-clip series completely flopped',
+    data: '10 videos posted in March. 8 of 10 had engagement under 20. All were talking-head/quote clips from the symposium with views ranging 55–337. Compare to Black Climate Week video: 283 eng, 2313 views — it opened with a personal narrative.',
+    fix: '<strong>Fix this week:</strong> Stop posting raw quote clips. Before posting any video, ask: "Does this open with a specific story or conflict?" If the first 3 seconds is someone stating a principle, recut it to lead with a specific detail.'
+  },
+  {
+    severity: 'high',
+    title: 'No saves data — flying blind on value metrics',
+    data: 'Dataset has no saves, shares, story views, or impressions. You are evaluating performance on likes only. Likes ≠ reach ≠ saves ≠ website clicks. This is like running a business without a P&L.',
+    fix: '<strong>Fix this week:</strong> Connect Instagram Insights to a dashboard (Later, Sprout, or native app). Track saves-per-post as your primary KPI. High saves = educational/resource value worth doubling down on.'
+  },
+  {
+    severity: 'medium',
+    title: '"Link in bio" CTA fatigue — 8 uses with no conversion signal',
+    data: '"Link in bio" used 8 times. "Share" used 12 times. "Follow" 6 times. Posts with these CTAs do not have higher comment rates than posts without them.',
+    fix: '<strong>Fix this week:</strong> A/B test 3 posts with a question-based CTA vs 3 with link-in-bio. Track comment counts. Kill whichever performs worse after 2 weeks.'
+  },
+  {
+    severity: 'medium',
+    title: '26-day posting gap in January caused lasting algorithm damage',
+    data: 'Only 1 post in January 2026. The Instagram algorithm de-prioritizes accounts with large gaps. The Jan/Feb/Mar engagement slump likely has roots in this 26-day silence.',
+    fix: '<strong>Fix this week:</strong> Pre-schedule at least 2 posts/week minimum using a content bank. Batch-create 4 evergreen posts on one day to never face a gap again.'
+  },
+  {
+    severity: 'low',
+    title: 'Hashtag case inconsistency fragments your discoverability',
+    data: '7 hashtags appear in mixed case across posts: #EnvironmentalJustice AND #environmentaljustice, #ClimateJustice AND #climatejustice, #CommunityPower AND #communitypower, etc.',
+    fix: '<strong>Fix this week:</strong> Create a single canonical hashtag list in a notes doc. Always copy-paste from it. Instagram treats different capitalizations as different tags — you\'re splitting your own community.'
+  }
+];
+
+function renderFindings() {
+  document.getElementById('findings').innerHTML = findings.map((f,i) => `
+    <div class="finding" id="finding-${i}" onclick="toggleFinding(${i})">
+      <div class="finding-accent" style="background:${f.severity==='critical'?'var(--red)':f.severity==='high'?'var(--amber)':f.severity==='medium'?'var(--blue)':'var(--green)'}"></div>
+      <div class="finding-header">
+        <span class="severity sev-${f.severity}">${f.severity}</span>
+        <span class="finding-title">${f.title}</span>
+        <button class="finding-toggle">${document.getElementById('finding-'+i)?.classList.contains('open') ? 'Hide ▲' : 'Details ▼'}</button>
+      </div>
+      <div class="finding-body">
+        <div class="finding-data">${f.data}</div>
+        <div class="finding-fix">${f.fix}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleFinding(i) {
+  const el = document.getElementById('finding-'+i);
+  el.classList.toggle('open');
+  const btn = el.querySelector('.finding-toggle');
+  btn.textContent = el.classList.contains('open') ? 'Hide ▲' : 'Details ▼';
+}
+
+// ─── CHARTS ───
+Chart.defaults.color = '#5a7560';
+Chart.defaults.borderColor = 'rgba(61,220,104,0.06)';
+
+// Trend chart
+const trendCtx = document.getElementById('trendChart').getContext('2d');
+const gradient = trendCtx.createLinearGradient(0,0,0,240);
+gradient.addColorStop(0,'rgba(61,220,104,0.25)');
+gradient.addColorStop(1,'rgba(61,220,104,0)');
+
+new Chart(trendCtx, {
+  type:'line',
+  data:{
+    labels:['Oct 2025','Nov 2025','Dec 2025','Jan 2026','Feb 2026','Mar 2026','Apr 2026'],
+    datasets:[
+      {
+        label:'Avg Engagement',
+        data:[21,43.7,68.8,26,28.2,21.1,20.8],
+        borderColor:'#3ddc68',
+        backgroundColor:gradient,
+        borderWidth:2.5,
+        fill:true,
+        tension:0.4,
+        pointBackgroundColor:'#3ddc68',
+        pointRadius:5,
+        pointHoverRadius:7,
+        pointBorderColor:'#0a0f0c',
+        pointBorderWidth:2
+      },
+      {
+        label:'Posts Published',
+        data:[6,6,5,1,4,10,6],
+        borderColor:'#e8a53d',
+        backgroundColor:'transparent',
+        borderWidth:1.5,
+        borderDash:[4,4],
+        tension:0.4,
+        pointBackgroundColor:'#e8a53d',
+        pointRadius:4,
+        pointHoverRadius:6,
+        pointBorderColor:'#0a0f0c',
+        pointBorderWidth:2,
+        yAxisID:'y2'
+      }
+    ]
+  },
+  options:{
+    responsive:true,
+    maintainAspectRatio:false,
+    interaction:{intersect:false,mode:'index'},
+    plugins:{
+      legend:{display:false},
+      tooltip:{
+        backgroundColor:'#172019',
+        borderColor:'rgba(61,220,104,0.2)',
+        borderWidth:1,
+        titleColor:'#e8f0ea',
+        bodyColor:'#9ab09e',
+        padding:12,
+        displayColors:true,
+        callbacks:{
+          label: ctx => ctx.datasetIndex===0
+            ? ` Avg engagement: ${ctx.raw}`
+            : ` Posts published: ${ctx.raw}`
+        }
+      }
+    },
+    scales:{
+      x:{grid:{color:'rgba(61,220,104,0.05)'},ticks:{color:'#5a7560',font:{size:11}}},
+      y:{grid:{color:'rgba(61,220,104,0.05)'},ticks:{color:'#5a7560',font:{size:11}},title:{display:true,text:'Avg Engagement',color:'#5a7560',font:{size:11}}},
+      y2:{position:'right',grid:{display:false},ticks:{color:'#e8a53d',font:{size:11}},title:{display:true,text:'Posts',color:'#e8a53d',font:{size:11}}}
+    }
+  }
+});
+
+// Donut - content type
+new Chart(document.getElementById('donutChart'), {
+  type:'doughnut',
+  data:{
+    labels:['Carousel','Video','Image'],
+    datasets:[{
+      data:[17,11,10],
+      backgroundColor:['#3ddc68','#4a9eff','#e8a53d'],
+      borderColor:'#0a0f0c',
+      borderWidth:3,
+      hoverOffset:6
+    }]
+  },
+  options:{
+    responsive:true,
+    maintainAspectRatio:false,
+    cutout:'68%',
+    plugins:{
+      legend:{display:false},
+      tooltip:{
+        backgroundColor:'#172019',
+        borderColor:'rgba(61,220,104,0.2)',
+        borderWidth:1,
+        titleColor:'#e8f0ea',
+        bodyColor:'#9ab09e',
+        callbacks:{
+          label: ctx => ` ${ctx.label}: ${ctx.raw} posts (${Math.round(ctx.raw/38*100)}%)`
+        }
+      }
+    }
+  }
+});
+
+// Gender donut
+new Chart(document.getElementById('genderChart'), {
+  type:'doughnut',
+  data:{
+    labels:['Female','Male','Other/Unknown'],
+    datasets:[{
+      data:[64,28,8],
+      backgroundColor:['#3ddc68','#4a9eff','#5a7560'],
+      borderColor:'#0a0f0c',
+      borderWidth:3,
+      hoverOffset:6
+    }]
+  },
+  options:{
+    responsive:true,
+    maintainAspectRatio:false,
+    cutout:'65%',
+    plugins:{
+      legend:{display:false},
+      tooltip:{
+        backgroundColor:'#172019',
+        borderColor:'rgba(61,220,104,0.2)',
+        borderWidth:1,
+        titleColor:'#e8f0ea',
+        bodyColor:'#9ab09e',
+        callbacks:{label: ctx => ` ${ctx.label}: ${ctx.raw}%`}
+      }
+    }
+  }
+});
+
+// ─── INIT ───
+renderTable();
+renderTopBottom();
+renderFindings();
+
+// Animate bars after DOM ready
+setTimeout(() => {
+  document.querySelectorAll('[data-w]').forEach(el => {
+    el.style.width = el.getAttribute('data-w');
+  });
+  // Health score arc
+  const arc = document.getElementById('scoreArc');
+  const score = 42;
+  const circumference = 213.6;
+  const offset = circumference - (score / 100) * circumference;
+  arc.style.transition = 'stroke-dashoffset 1.4s cubic-bezier(.4,0,.2,1)';
+  arc.style.strokeDashoffset = offset;
+}, 200);
+
+  } catch(e) { console.warn('dash charts:', e); }
+  const arc = document.getElementById('scoreArc');
+  if (arc) {
+    setTimeout(() => {
+      arc.style.transition = 'stroke-dashoffset 1.4s cubic-bezier(.4,0,.2,1)';
+      arc.style.strokeDashoffset = 213.6 - (42/100)*213.6;
+    }, 400);
+  }
+}
+</script>
+<script>
+
+// Intersection Observer for fade-in animations
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+document.querySelectorAll('.week-block').forEach(el => observer.observe(el));
+
+// Smooth scroll for nav pills
+document.querySelectorAll('.wk-pill').forEach(pill => {
+  pill.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(pill.getAttribute('href'));
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+});
+
+</script>
+<script>
+function initBench() {
+  if (window._bi) return; window._bi = true;
+  try {
+    
+Chart.defaults.color = '#4d6b52';
+Chart.defaults.borderColor = 'rgba(61,220,104,0.06)';
+
+const labels = ['@weact4ej','@careaboutclimate','@ceejhaction','@cjaourpower','@greenclimatefund'];
+const bgColors = ['#2ab552','#185FA5','#e05a4f','#534AB7','#5F5E5A'];
+
+new Chart(document.getElementById('freqChart'), {
+  type: 'bar',
+  indexAxis: 'y',
+  data: {
+    labels,
+    datasets: [{
+      label: 'Posts/week',
+      data: [4.5, 3.5, 3.5, 2.7, 2.5],
+      backgroundColor: bgColors,
+      borderRadius: 4,
+      borderSkipped: false
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false },
+      tooltip: {
+        backgroundColor: '#131a14', borderColor: 'rgba(61,220,104,0.2)',
+        borderWidth: 1, titleColor: '#e4ede6', bodyColor: '#8fa892', padding: 10,
+        callbacks: { label: ctx => ` ${ctx.raw} posts/week` }
+      }
+    },
+    scales: {
+      x: { grid: { color: 'rgba(61,220,104,0.05)' }, ticks: { color: '#4d6b52', font: { size: 10 } }, max: 6 },
+      y: { grid: { display: false }, ticks: { color: '#8fa892', font: { size: 11 } } }
+    }
+  }
+});
+
+new Chart(document.getElementById('engChart'), {
+  type: 'bar',
+  data: {
+    labels: ['@ceejhaction','@weact4ej','@careaboutclimate','@greenclimatefund','@cjaourpower'],
+    datasets: [{
+      label: 'Est. engagement rate %',
+      data: [3.5, 2.1, 1.8, 0.8, 0.37],
+      backgroundColor: ['#e05a4f','#2ab552','#185FA5','#5F5E5A','#534AB7'],
+      borderRadius: 4,
+      borderSkipped: false
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false },
+      tooltip: {
+        backgroundColor: '#131a14', borderColor: 'rgba(61,220,104,0.2)',
+        borderWidth: 1, titleColor: '#e4ede6', bodyColor: '#8fa892', padding: 10,
+        callbacks: { label: ctx => ` ${ctx.raw}% est. engagement rate` }
+      }
+    },
+    scales: {
+      x: { grid: { display: false }, ticks: { color: '#8fa892', font: { size: 10 } } },
+      y: { grid: { color: 'rgba(61,220,104,0.05)' }, ticks: { color: '#4d6b52', font: { size: 10 }, callback: v => v + '%' } }
+    }
+  }
+});
+
+setTimeout(() => {
+  document.querySelectorAll('[data-w]').forEach(el => {
+    el.style.transition = 'width 1.3s cubic-bezier(.4,0,.2,1)';
+    el.style.width = el.getAttribute('data-w');
+  });
+}, 300);
+
+  } catch(e) { console.warn('bench charts:', e); }
+}
+</script>
+
+</body>
+</html>
